@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=secret,id=pip_token \
     pip install --prefix=/install "dbt-bigquery==${DBT_VERSION}" -r requirements.txt \
     # Pin the loader to the tag CI built.
-    && pip install --prefix=/install "loader @ git+https://github.com/acme/loader@${LOADER_REF:-main}"
+    && pip install "loader @ git+https://github.com/acme/loader@${LOADER_REF:-main}"
 
 ADD --checksum=sha256:24454f830cdb571e2c4ad15481119c43b3cafd48dd869a9b2945d1036d1dc68d \
     https://github.com/acme/loader/releases/download/v2.1.0/schemas.tar.gz /build/schemas/
