@@ -86,7 +86,7 @@
       }
     },
     {
-      "name": "Strings and Markdown code",
+      "name": "Strings",
       "scope": [
         "string",
         "punctuation.definition.string",
@@ -94,13 +94,19 @@
         "constant.character.escape",
         "storage.type.string.python",
         "string.regexp keyword",
-        "string.regexp punctuation",
-        "markup.inline.raw.string.markdown",
-        "markup.fenced_code.block.markdown",
-        "markup.raw.block.markdown"
+        "string.regexp punctuation"
       ],
       "settings": {
         "foreground": "#86c17a"
+      }
+    },
+    {
+      "name": "Markdown inline code",
+      "scope": [
+        "markup.inline.raw.string.markdown"
+      ],
+      "settings": {
+        "foreground": "#d69676"
       }
     },
     {
@@ -161,10 +167,9 @@
       }
     },
     {
-      "name": "Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings, Markdown link text and code blocks with a language",
+      "name": "Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text",
       "scope": [
         "storage.type.sql",
-        "markup.fenced_code.block.markdown meta.embedded.block",
         "string.other.link.title.markdown",
         "string.other.link.description.markdown",
         "meta.embedded.inline.jinja",

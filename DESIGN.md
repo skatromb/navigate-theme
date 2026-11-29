@@ -7,7 +7,7 @@ Colors come from the grammar. Semantic tokens only fix what the grammar cannot t
 - ![](samples/swatches/dark/header.svg) ![](samples/swatches/light/header.svg) **Bold**: items that read like article headings in your code, at any depth: declarations of types, functions, methods, modules, macros, impl headers, named queries. Values stay regular: constants, fields, variables.
 - ![](samples/swatches/dark/important.svg) ![](samples/swatches/light/important.svg) Orange-brown: control flow, as it needs extra attention: `return`, `break`, `continue`, `if`, `for … in`
 - ![](samples/swatches/dark/comment.svg) ![](samples/swatches/light/comment.svg) _Italic ochre_: comments, as they carry important notes
-- ![](samples/swatches/dark/string.svg) ![](samples/swatches/light/string.svg) Green: string literals and code in Markdown that you look for when debugging. Code inside a string, like a template expression, keeps its colors
+- ![](samples/swatches/dark/string.svg) ![](samples/swatches/light/string.svg) Green: string literals that you look for when debugging. Code inside a string, like a template expression, keeps its colors
 
 ## Regular
 

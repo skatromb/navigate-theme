@@ -49,13 +49,17 @@ const tokenColors = (c) => [
     settings: { foreground: c.comment, fontStyle: 'italic' },
   },
   {
-    name: 'Strings and Markdown code',
+    name: 'Strings',
     scope: scopes({
       any: ['string', 'punctuation.definition.string', 'punctuation.definition.char', 'constant.character.escape'],
       python: ['storage.type.string.python', 'string.regexp keyword', 'string.regexp punctuation'],
-      markdown: ['markup.inline.raw.string.markdown', 'markup.fenced_code.block.markdown', 'markup.raw.block.markdown'],
     }),
     settings: { foreground: c.string },
+  },
+  {
+    name: 'Markdown inline code',
+    scope: ['markup.inline.raw.string.markdown'],
+    settings: { foreground: c.inlineCode },
   },
   {
     name: 'Insignificant: keywords, syntax operators, punctuation, Markdown URLs',
@@ -102,10 +106,10 @@ const tokenColors = (c) => [
     settings: { foreground: c.insignificant, fontStyle: '' },
   },
   {
-    name: 'Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings, Markdown link text and code blocks with a language',
+    name: 'Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text',
     scope: scopes({
       sql: ['storage.type.sql'],
-      markdown: ['markup.fenced_code.block.markdown meta.embedded.block', 'string.other.link.title.markdown', 'string.other.link.description.markdown'],
+      markdown: ['string.other.link.title.markdown', 'string.other.link.description.markdown'],
       jinja: ['meta.embedded.inline.jinja', 'meta.embedded.block.jinja'],
       json: ['support.type.property-name.json', 'support.type.property-name.json constant.character.escape'],
       yaml: ['entity.name.tag.yaml', 'entity.name.tag.yaml constant.character.escape', 'string.unquoted.plain constant', 'variable.other.anchor.yaml', 'variable.other.alias.yaml'],
