@@ -116,12 +116,12 @@
       {
         "scopeName": "navigate.injection.yaml-run",
         "path": "./syntaxes/yaml-run.injection.json",
-        "injectTo": ["source.yaml", "text.html.markdown"]
+        "injectTo": ["source.yaml"]
       },
       {
         "scopeName": "navigate.injection.github-actions-expression",
         "path": "./syntaxes/github-actions-expression.injection.json",
-        "injectTo": ["source.yaml", "text.html.markdown"]
+        "injectTo": ["source.yaml"]
       }
     ]
   }
