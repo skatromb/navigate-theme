@@ -10,6 +10,7 @@
     "important": "#e3825f",
     "comment": "#cfa463",
     "string": "#86c17a",
+    "inlineCode": "#d69676",
     "insignificant": "#949ca8",
     "docComment": "#7c8490"
   }
