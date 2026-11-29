@@ -21,8 +21,8 @@
               "end": "\\G(?!\\1)(?=[\\t ]*+#)",
               "patterns": [
                 {
-                  "begin": "\\G( *+)",
-                  "while": "\\G(?>(\\1)|( *+)($|[^\\t#]|[\\t ]++[^#]))",
+                  "begin": "\\G(?=( *+))",
+                  "while": "\\G(?=(?>\\1|( *+)($|[^\\t#]|[\\t ]++[^#])))",
                   "contentName": "meta.embedded.block.shellscript",
                   "patterns": [{ "include": "#shell" }]
                 }

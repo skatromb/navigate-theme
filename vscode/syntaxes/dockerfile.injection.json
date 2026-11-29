@@ -13,7 +13,7 @@
       }
     },
     {
-      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(RUN))((?:\\s+--[\\w-]+=\\S*)*)\\s+(<<-?)([\"']?)([A-Za-z_]\\w*)(\\5)[ \\t]*$",
+      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(RUN))((?:\\s+--[\\w-]+=\\S*)*)\\s+(<<-?)([\"']?)([^\\s\"'<]+)(\\5)[ \\t]*$",
       "beginCaptures": {
         "1": { "name": "keyword.control.dockerfile" },
         "2": { "name": "keyword.other.special-method.dockerfile" },
@@ -29,7 +29,7 @@
       "patterns": [{ "include": "source.shell" }]
     },
     {
-      "begin": "^\\s*(?:(?i:(ONBUILD))\\s+|(?i:(HEALTHCHECK))((?:\\s+--[\\w-]+=\\S*)*)\\s+)?(?i:(RUN|CMD|ENTRYPOINT))(?=\\s)(?!(?:\\s+--[\\w-]+=\\S*)*\\s*\\[)",
+      "begin": "^\\s*(?:(?i:(ONBUILD))\\s+|(?i:(HEALTHCHECK))((?:\\s+--[\\w-]+=\\S*)*)\\s+)?(?i:(RUN|CMD|ENTRYPOINT))(?=\\s)(?!(?:\\s+--[\\w-]+=\\S*)*\\s*\\[\\s*(?:\\]|\"(?:[^\"\\\\]|\\\\.)*\"\\s*(?:,|\\]\\s*$)))",
       "beginCaptures": {
         "1": { "name": "keyword.control.dockerfile" },
         "2": { "name": "keyword.other.special-method.dockerfile" },
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(COPY|ADD))((?:\\s+--[\\w-]+(?:=\\S*)?)*)\\s+(<<-?)([\"']?)([A-Za-z_]\\w*)(\\5)(.*)$",
+      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(COPY|ADD))((?:\\s+--[\\w-]+(?:=\\S*)?)*)\\s+(<<-?)([\"']?)([^\\s\"'<]+)(\\5)(.*)$",
       "beginCaptures": {
         "1": { "name": "keyword.control.dockerfile" },
         "2": { "name": "keyword.other.special-method.dockerfile" },

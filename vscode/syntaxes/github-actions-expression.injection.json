@@ -1,6 +1,6 @@
 {
   "scopeName": "navigate.injection.github-actions-expression",
-  "injectionSelector": "L:meta.map.value.yaml meta.embedded.block.shellscript -comment",
+  "injectionSelector": "L:meta.map.value.yaml -comment",
   "patterns": [
     {
       "begin": "\\$\\{\\{",

@@ -159,6 +159,7 @@ const semanticTokenColors = (c) => ({
   'selfTypeKeyword:rust': c.regular,
   'operator.controlFlow:rust': c.important,
   'keyword.unsafe:rust': c.important,
+  'keyword:dockerfile': c.insignificant,
 });
 
 module.exports = (palette) => ({

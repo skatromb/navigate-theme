@@ -12,7 +12,8 @@
     "selfKeyword:rust": "#292720",
     "selfTypeKeyword:rust": "#292720",
     "operator.controlFlow:rust": "#c35a22",
-    "keyword.unsafe:rust": "#c35a22"
+    "keyword.unsafe:rust": "#c35a22",
+    "keyword:dockerfile": "#747b86"
   },
   "colors": {
     "editor.background": "#fafafa",
