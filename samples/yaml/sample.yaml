@@ -32,6 +32,13 @@ query: |
   from raw.orders
   where status = 'paid'
 
+steps:
+  - run: dbt deps
+  - run: |
+      # Stop the job when a model fails.
+      dbt build --target prod --select "tag:${{ inputs.tag }}" || exit 1
+      echo "Built $GITHUB_SHA"
+
 tags: !!set
   ? daily
   ? finance

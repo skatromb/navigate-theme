@@ -1,0 +1,106 @@
+{
+  "scopeName": "navigate.injection.dockerfile",
+  "injectionSelector": "L:(source.dockerfile | meta.embedded.block.dockerfile) -meta.embedded.block.shellscript -comment -string",
+  "patterns": [
+    {
+      "match": "^\\s*(?i:(FROM))((?:\\s+--[\\w-]+(?:=\\S*)?)*)\\s+((?!\\\\|--)\\S+)(?:\\s+(?i:(AS))\\s+([\\w.-]+))?",
+      "captures": {
+        "1": { "name": "keyword.other.special-method.dockerfile" },
+        "2": { "patterns": [{ "include": "#flag" }] },
+        "3": { "name": "entity.name.section.image.dockerfile", "patterns": [{ "include": "navigate.injection.dockerfile-variable" }] },
+        "4": { "name": "keyword.other.special-method.dockerfile" },
+        "5": { "name": "entity.name.section.stage.dockerfile" }
+      }
+    },
+    {
+      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(RUN))((?:\\s+--[\\w-]+=\\S*)*)\\s+(<<-?)([\"']?)([^\\s\"'<]+)(\\5)[ \\t]*$",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.dockerfile" },
+        "2": { "name": "keyword.other.special-method.dockerfile" },
+        "3": { "patterns": [{ "include": "#flag" }] },
+        "4": { "name": "keyword.operator.heredoc.shell" },
+        "5": { "name": "punctuation.definition.string.heredoc.quote.shell" },
+        "6": { "name": "punctuation.definition.string.heredoc.delimiter.shell" },
+        "7": { "name": "punctuation.definition.string.heredoc.quote.shell" }
+      },
+      "end": "^\\t*(\\6)$",
+      "endCaptures": { "1": { "name": "punctuation.definition.string.heredoc.delimiter.shell" } },
+      "contentName": "meta.embedded.block.shellscript",
+      "patterns": [{ "include": "source.shell" }]
+    },
+    {
+      "begin": "^\\s*(?:(?i:(ONBUILD))\\s+|(?i:(HEALTHCHECK))((?:\\s+--[\\w-]+=\\S*)*)\\s+)?(?i:(RUN|CMD|ENTRYPOINT))(?=\\s)(?!(?:\\s+--[\\w-]+=\\S*)*\\s*\\[\\s*(?:\\]|\\\\$|\"(?:[^\"\\\\]|\\\\.)*\"\\s*(?:,|\\]\\s*$)))",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.dockerfile" },
+        "2": { "name": "keyword.other.special-method.dockerfile" },
+        "3": { "patterns": [{ "include": "#flag" }] },
+        "4": { "name": "keyword.other.special-method.dockerfile" }
+      },
+      "end": "(?<![\\\\\\n])$",
+      "contentName": "meta.embedded.block.shellscript",
+      "patterns": [
+        { "match": "^\\s*#.*\\n", "name": "comment.line.number-sign.dockerfile" },
+        { "include": "#run-flag" },
+        { "include": "source.shell" },
+        { "include": "source.shell#typical_statements" }
+      ]
+    },
+    {
+      "begin": "^\\s*(?i:(ONBUILD)\\s+)?(?i:(COPY|ADD))((?:\\s+--[\\w-]+(?:=\\S*)?)*)\\s+(<<-?)([\"']?)([^\\s\"'<]+)(\\5)(.*)$",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.dockerfile" },
+        "2": { "name": "keyword.other.special-method.dockerfile" },
+        "3": { "patterns": [{ "include": "#flag" }] },
+        "4": { "name": "keyword.operator.heredoc.dockerfile" },
+        "5": { "name": "punctuation.definition.string.heredoc.quote.dockerfile" },
+        "6": { "name": "punctuation.definition.string.heredoc.delimiter.dockerfile" },
+        "7": { "name": "punctuation.definition.string.heredoc.quote.dockerfile" },
+        "8": { "patterns": [{ "include": "navigate.injection.dockerfile-variable" }] }
+      },
+      "end": "^\\t*(\\6)$",
+      "endCaptures": { "1": { "name": "punctuation.definition.string.heredoc.delimiter.dockerfile" } },
+      "contentName": "string.unquoted.heredoc.dockerfile"
+    },
+    {
+      "begin": "(?<=\\s)\\[(?=\\s*\")",
+      "end": "\\]",
+      "beginCaptures": { "0": { "name": "punctuation.definition.array.begin.dockerfile" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.array.end.dockerfile" } },
+      "patterns": [
+        { "match": ",", "name": "punctuation.separator.array.dockerfile" },
+        { "include": "source.dockerfile" }
+      ]
+    },
+    { "include": "#flag" },
+    {
+      "match": "(?:^|(?<=\\s))[\\w.-]+(=)",
+      "captures": { "1": { "name": "keyword.operator.assignment.dockerfile" } }
+    },
+    { "match": "\\\\(?=\\n|$)", "name": "constant.character.escape.line-continuation.dockerfile" }
+  ],
+  "repository": {
+    "flag": {
+      "match": "(?:^|\\G|(?<=\\s))[ \\t]*(--[A-Za-z][\\w-]*)(?:(=)(\\S*))?(?=\\s|$)",
+      "captures": {
+        "1": { "name": "constant.other.option.dockerfile" },
+        "2": { "name": "keyword.operator.assignment.dockerfile" },
+        "3": { "patterns": [{ "include": "#flag-value" }] }
+      }
+    },
+    "run-flag": {
+      "match": "[ \\t]*(?<!\\S)(--(?:mount|network|security|device))(=)(\\S*)",
+      "captures": {
+        "1": { "name": "constant.other.option.dockerfile" },
+        "2": { "name": "keyword.operator.assignment.dockerfile" },
+        "3": { "patterns": [{ "include": "#flag-value" }] }
+      }
+    },
+    "flag-value": {
+      "patterns": [
+        { "match": "=", "name": "keyword.operator.assignment.dockerfile" },
+        { "match": ",", "name": "punctuation.separator.dockerfile" },
+        { "include": "navigate.injection.dockerfile-variable" }
+      ]
+    }
+  }
+}

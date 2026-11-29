@@ -1,0 +1,13 @@
+{
+  "scopeName": "navigate.injection.github-actions-expression",
+  "injectionSelector": "L:meta.map.value.yaml -comment",
+  "patterns": [
+    {
+      "begin": "\\$\\{\\{",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.github-actions" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.github-actions" } },
+      "contentName": "meta.embedded.inline.github-actions"
+    }
+  ]
+}
