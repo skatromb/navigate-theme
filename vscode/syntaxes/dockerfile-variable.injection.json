@@ -1,0 +1,23 @@
+{
+  "scopeName": "navigate.injection.dockerfile-variable",
+  "injectionSelector": "L:(source.dockerfile | meta.embedded.block.dockerfile) -meta.embedded.block.shellscript -comment -string.quoted.single -string.unquoted.heredoc",
+  "patterns": [
+    {
+      "match": "(\\$)(\\{)([A-Za-z_]\\w*)(?:(:[-+?])([^}]*))?(\\})",
+      "captures": {
+        "1": { "name": "punctuation.definition.variable.dockerfile" },
+        "2": { "name": "punctuation.definition.variable.dockerfile" },
+        "3": { "name": "variable.other.dockerfile" },
+        "4": { "name": "keyword.operator.expansion.dockerfile" },
+        "6": { "name": "punctuation.definition.variable.dockerfile" }
+      }
+    },
+    {
+      "match": "(\\$)([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "punctuation.definition.variable.dockerfile" },
+        "2": { "name": "variable.other.dockerfile" }
+      }
+    }
+  ]
+}

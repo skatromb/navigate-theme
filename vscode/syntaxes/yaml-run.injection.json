@@ -1,0 +1,55 @@
+{
+  "scopeName": "navigate.injection.yaml-run",
+  "injectionSelector": "L:(source.yaml | meta.embedded.block.yaml) meta.map.value.yaml -meta.embedded.block.shellscript -comment -string",
+  "patterns": [
+    {
+      "begin": "(?<=[ \\t]run: |^run: )(?>(\\|)|(>))([+-]?+)",
+      "while": "\\G",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.block-scalar.literal.yaml" },
+        "2": { "name": "keyword.control.flow.block-scalar.folded.yaml" },
+        "3": { "name": "storage.modifier.chomping-indicator.yaml" }
+      },
+      "name": "meta.scalar.yaml",
+      "patterns": [
+        {
+          "begin": "$",
+          "while": "\\G",
+          "patterns": [
+            {
+              "begin": "\\G(?!$)(?=( *+))",
+              "end": "\\G(?!\\1)(?=[\\t ]*+#)",
+              "patterns": [
+                {
+                  "begin": "\\G( *+)",
+                  "while": "\\G(?>(\\1)|( *+)($|[^\\t#]|[\\t ]++[^#]))",
+                  "contentName": "meta.embedded.block.shellscript",
+                  "patterns": [{ "include": "#shell" }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G",
+          "end": "$",
+          "patterns": [{ "include": "source.yaml.1.2#presentation-detail" }]
+        }
+      ]
+    },
+    {
+      "begin": "(?<=[ \\t]run: |^run: )(?=[^\\s|>\"'#&*!%@`{\\[])",
+      "end": "(?=[ \\t]+#)|$",
+      "contentName": "meta.embedded.block.shellscript",
+      "patterns": [{ "include": "#shell" }]
+    }
+  ],
+  "repository": {
+    "shell": {
+      "patterns": [
+        { "include": "source.shell" },
+        { "include": "source.shell#typical_statements" }
+      ]
+    }
+  }
+}

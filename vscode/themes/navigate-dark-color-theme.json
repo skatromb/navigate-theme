@@ -53,7 +53,10 @@
         "entity.name.type.cte.sql",
         "entity.name.function.definition.jinja",
         "meta.function.shell entity.name.function.shell",
-        "entity.name.section.markdown"
+        "entity.name.section.markdown",
+        "entity.name.section.stage.dockerfile",
+        "entity.name.section.image.dockerfile",
+        "entity.name.section.image.dockerfile variable.other.dockerfile"
       ],
       "settings": {
         "foreground": "#f5f4f0",
@@ -144,6 +147,9 @@
         "markup.underline.link",
         "meta.separator.markdown",
         "markup.heading.setext",
+        "keyword.control.dockerfile",
+        "constant.other.option.dockerfile",
+        "constant.character.escape.line-continuation.dockerfile",
         "source.shell constant.other.option",
         "meta.embedded.block.shellscript constant.other.option",
         "constant.character.escape.line-continuation.shell",
@@ -167,13 +173,15 @@
       }
     },
     {
-      "name": "Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text",
+      "name": "Regular: SQL types, Jinja and GitHub Actions expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text",
       "scope": [
         "storage.type.sql",
         "string.other.link.title.markdown",
         "string.other.link.description.markdown",
         "meta.embedded.inline.jinja",
         "meta.embedded.block.jinja",
+        "meta.embedded.inline.github-actions",
+        "variable.other.dockerfile",
         "support.type.property-name.json",
         "support.type.property-name.json constant.character.escape",
         "entity.name.tag.yaml",

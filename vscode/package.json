@@ -76,32 +76,52 @@
       {
         "scopeName": "navigate.injection.bash-exit",
         "path": "./syntaxes/bash-exit.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
       },
       {
         "scopeName": "navigate.injection.bash-option-value",
         "path": "./syntaxes/bash-option-value.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
       },
       {
         "scopeName": "navigate.injection.bash-expansion",
         "path": "./syntaxes/bash-expansion.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
       },
       {
         "scopeName": "navigate.injection.bash-arithmetic",
         "path": "./syntaxes/bash-arithmetic.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
       },
       {
         "scopeName": "navigate.injection.bash-case",
         "path": "./syntaxes/bash-case.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
       },
       {
         "scopeName": "navigate.injection.bash-line-end",
         "path": "./syntaxes/bash-line-end.injection.json",
-        "injectTo": ["source.shell", "text.html.markdown"]
+        "injectTo": ["source.shell", "source.dockerfile", "source.yaml", "text.html.markdown"]
+      },
+      {
+        "scopeName": "navigate.injection.dockerfile",
+        "path": "./syntaxes/dockerfile.injection.json",
+        "injectTo": ["source.dockerfile", "text.html.markdown"]
+      },
+      {
+        "scopeName": "navigate.injection.dockerfile-variable",
+        "path": "./syntaxes/dockerfile-variable.injection.json",
+        "injectTo": ["source.dockerfile", "text.html.markdown"]
+      },
+      {
+        "scopeName": "navigate.injection.yaml-run",
+        "path": "./syntaxes/yaml-run.injection.json",
+        "injectTo": ["source.yaml", "text.html.markdown"]
+      },
+      {
+        "scopeName": "navigate.injection.github-actions-expression",
+        "path": "./syntaxes/github-actions-expression.injection.json",
+        "injectTo": ["source.yaml", "text.html.markdown"]
       }
     ]
   }

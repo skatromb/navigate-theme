@@ -27,6 +27,7 @@ const tokenColors = (c) => [
       jinja: ['entity.name.function.definition.jinja'],
       bash: ['meta.function.shell entity.name.function.shell'],
       markdown: ['entity.name.section.markdown'],
+      dockerfile: ['entity.name.section.stage.dockerfile', 'entity.name.section.image.dockerfile', 'entity.name.section.image.dockerfile variable.other.dockerfile'],
     }),
     settings: { foreground: c.header, fontStyle: 'bold' },
   },
@@ -89,6 +90,7 @@ const tokenColors = (c) => [
       sql: ['meta.type.sql', 'meta.type.sql storage.type.sql'],
       yaml: ['keyword.control.flow.block-scalar', 'entity.other.document', 'entity.name.tag.yaml punctuation.definition.string'],
       markdown: ['fenced_code.block.language', 'markup.underline.link', 'meta.separator.markdown', 'markup.heading.setext'],
+      dockerfile: ['keyword.control.dockerfile', 'constant.other.option.dockerfile', 'constant.character.escape.line-continuation.dockerfile'],
       bash: [
         'source.shell constant.other.option',
         'meta.embedded.block.shellscript constant.other.option',
@@ -106,11 +108,13 @@ const tokenColors = (c) => [
     settings: { foreground: c.insignificant, fontStyle: '' },
   },
   {
-    name: 'Regular: SQL types, Jinja expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text',
+    name: 'Regular: SQL types, Jinja and GitHub Actions expressions, JSON and YAML keys, YAML numbers and anchors, shell words, code inside strings and Markdown link text',
     scope: scopes({
       sql: ['storage.type.sql'],
       markdown: ['string.other.link.title.markdown', 'string.other.link.description.markdown'],
       jinja: ['meta.embedded.inline.jinja', 'meta.embedded.block.jinja'],
+      githubActions: ['meta.embedded.inline.github-actions'],
+      dockerfile: ['variable.other.dockerfile'],
       json: ['support.type.property-name.json', 'support.type.property-name.json constant.character.escape'],
       yaml: ['entity.name.tag.yaml', 'entity.name.tag.yaml constant.character.escape', 'string.unquoted.plain constant', 'variable.other.anchor.yaml', 'variable.other.alias.yaml'],
       bash: [
