@@ -9,10 +9,12 @@ All notable changes to Navigate are documented in this file.
 ## 0.14.0
 
 - Highlight Dockerfile
+- Highlight shell in YAML `run:` blocks and `${{ }}` expressions
 
 ## 0.13.0
 
 - Recolor Markdown inline code
+- Stop coloring Markdown code blocks green
 
 ## 0.12.0
 
@@ -60,14 +62,27 @@ All notable changes to Navigate are documented in this file.
 
 - Enable semantic highlighting
 - Highlight SQL and dbt
-- Publish to Open VSX
 
 ## 0.4.1
+
+- Add light theme screenshots to README
+
+## 0.4.0
 
 - Add Navigate Light theme
 
 ## 0.3.1
 
-- Highlight Python
+- Add extension icon
+
+## 0.3.0
+
 - Bold type definitions and gray attributes and decorators
+
+## 0.2.0
+
+- Highlight Python
+
+## 0.1.0
+
 - Initial Marketplace release
