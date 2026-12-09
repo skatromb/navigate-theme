@@ -63,6 +63,12 @@ pub fn pub_fn(param: &str, enum_value: crate::Enum) -> Result<TypeAlias, std::io
 
 pub unsafe trait UnsafeTrait {}
 
+macro_rules! square {
+    ($value:expr) => {
+        $value * $value
+    };
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
