@@ -2,6 +2,10 @@
 
 All notable changes to Navigate are documented in this file.
 
+## 0.14.1
+
+- Bold Rust `fn`, `macro_rules!`, and Python `def` names while typing
+
 ## 0.14.0
 
 - Highlight Dockerfile
