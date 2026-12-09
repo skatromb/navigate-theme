@@ -24,8 +24,8 @@ README screenshots render [samples/rust/readme.rs](samples/rust/readme.rs) and [
 
 PRs are squash-merged, the repo allows nothing else: `gh pr merge --squash`.
 
-Changelog: for every user-facing change, add a concise bullet under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md). Skip internal/tooling changes.
+Changelog: for every user-facing change, add a concise bullet under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md) (create the heading at the top if missing). Skip internal/tooling changes.
 
-Release: move `## Unreleased` bullets under a new `## <version>` heading in [CHANGELOG.md](CHANGELOG.md), bump `version` in [vscode/package.json](vscode/package.json), merge, then push tag `v<version>` on `main`. [.github/workflows/publish.yml](.github/workflows/publish.yml) publishes to the Marketplace with `vsce publish --oidc`, to Open VSX with `ovsx publish --trusted-publishing`, and creates the GitHub Release from [CHANGELOG.md](CHANGELOG.md), no tokens.
+Release: rename `## Unreleased` to `## <version>` in [CHANGELOG.md](CHANGELOG.md), bump `version` in [vscode/package.json](vscode/package.json), merge, then push tag `v<version>` on `main`. [.github/workflows/publish.yml](.github/workflows/publish.yml) publishes to the Marketplace with `vsce publish --oidc`, to Open VSX with `ovsx publish --trusted-publishing`, and creates the GitHub Release from [CHANGELOG.md](CHANGELOG.md), no secrets. If Open VSX fails after Marketplace succeeds, create the GitHub Release manually with `gh release create`.
 
 After a release, wait 5 minutes, then replace the dev build with the Marketplace one, to check the published version. Uninstall first, as the dev build has the same version and `--force` keeps it: `code --uninstall-extension skatromb.navigate-theme && code --install-extension skatromb.navigate-theme@<version>`.

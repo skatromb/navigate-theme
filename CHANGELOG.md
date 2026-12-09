@@ -2,8 +2,6 @@
 
 All notable changes to Navigate are documented in this file.
 
-## Unreleased
-
 ## 0.14.0
 
 - Highlight Dockerfile
