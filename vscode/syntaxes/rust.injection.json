@@ -7,7 +7,7 @@
       "patterns": [
         {
           "name": "meta.function.definition.rust",
-          "begin": "\\b(fn)\\s+((?:r#(?!crate|[Ss]elf|super))?[A-Za-z0-9_]+)(?=[(<])",
+          "begin": "(?<!#)\\b(fn)\\s+((?:r#(?!(?:crate|[Ss]elf|super)\\b))?[^\\W\\d]\\w*\\b(?!#))(?=\\s*[(<])",
           "beginCaptures": {
             "1": { "name": "keyword.other.fn.rust" },
             "2": { "name": "entity.name.function.definition.rust" }
@@ -23,6 +23,21 @@
             { "include": "#brackets" },
             { "include": "source.rust" }
           ]
+        },
+        {
+          "match": "(?<!#)\\b(fn)\\s+((?:r#(?!(?:crate|[Ss]elf|super)\\b))?[^\\W\\d]\\w*\\b(?!#))",
+          "captures": {
+            "1": { "name": "keyword.other.fn.rust" },
+            "2": { "name": "entity.name.function.definition.rust" }
+          }
+        },
+        {
+          "name": "meta.macro.rules.rust",
+          "match": "(?<!#)\\b(macro_rules!)\\s+((?:r#(?!(?:crate|[Ss]elf|super)\\b))?[^\\W\\d]\\w*\\b(?!#))",
+          "captures": {
+            "1": { "name": "entity.name.function.macro.rules.rust" },
+            "2": { "name": "entity.name.function.macro.rust" }
+          }
         },
         {
           "begin": "\\b(let)\\b|(?<!\\*)\\b(const)\\b(?!\\s+(?:fn|unsafe|async|extern)\\b|\\s*\\{)|\\b(static)\\b",

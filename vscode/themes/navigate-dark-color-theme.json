@@ -49,7 +49,7 @@
         "entity.name.function.definition.rust",
         "entity.name.type.class.python",
         "entity.name.type.alias.python",
-        "meta.function.python entity.name.function.python",
+        "entity.name.function.python",
         "meta.create.sql entity.name.function.sql",
         "entity.name.type.cte.sql",
         "entity.name.function.definition.jinja",

@@ -78,5 +78,9 @@ def first_big(numbers: list[int]) -> int | None:
     return number
 
 
+def first[T](items: list[T]) -> T | None:
+    return items[0] if items else None
+
+
 def test_constant_is_positive():
     assert CONSTANT > 0
