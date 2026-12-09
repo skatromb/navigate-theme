@@ -22,7 +22,7 @@ const tokenColors = (c) => [
         'meta.impl.rust > entity.name.type',
         'entity.name.function.definition.rust',
       ],
-      python: ['entity.name.type.class.python', 'entity.name.type.alias.python', 'meta.function.python entity.name.function.python'],
+      python: ['entity.name.type.class.python', 'entity.name.type.alias.python', 'entity.name.function.python'],
       sql: ['meta.create.sql entity.name.function.sql', 'entity.name.type.cte.sql'],
       jinja: ['entity.name.function.definition.jinja'],
       bash: ['meta.function.shell entity.name.function.shell'],
