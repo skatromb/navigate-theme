@@ -16,9 +16,9 @@ Check claims about a language's syntax against its real parser, like CPython `Gr
 
 Zed is not supported for now: skip `zed/` when making changes. [zed/UPSTREAM.md](zed/UPSTREAM.md) tracks gaps we fix upstream.
 
-Review a change: after each theme change, install it in VS Code without asking: `make dev` (`make package`, then `make install` if sandboxed). Then open the sample, like `code samples/rust/sample.rs`. Do not render screenshots for review.
+Review a change: after each theme change, install it in VS Code without asking: `just dev` (`just package`, then `just install` if sandboxed). Then open the sample, like `code samples/rust/sample.rs`. Do not render screenshots for review.
 
-README screenshots: re-render before a release, so the repo and the Marketplace do not show old colors: `make render` (run `npm --prefix vscode install` first if `vscode/node_modules` is missing). Nothing checks it. [vscode/src/render.js](vscode/src/render.js) tokenizes the samples with the VS Code grammars and this theme, then screenshots the HTML with headless Chrome.
+README screenshots: re-render before a release, so the repo and the Marketplace do not show old colors: `just render` (run `npm --prefix vscode install` first if `vscode/node_modules` is missing). Nothing checks it. [vscode/src/render.js](vscode/src/render.js) tokenizes the samples with the VS Code grammars and this theme, then screenshots the HTML with headless Chrome.
 
 README screenshots render [samples/rust/readme.rs](samples/rust/readme.rs) and [samples/python/readme.py](samples/python/readme.py). Both must be exactly 50 lines, so the README rows match. `render.js` fails otherwise. Put the full syntax coverage in `sample.*`.
 
