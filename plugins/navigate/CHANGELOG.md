@@ -5,6 +5,7 @@ All notable changes to Navigate for Winc are documented in this file.
 ## Unreleased
 
 - Color leaf `self` in Rust `use` statements as regular text
+- Mark Rust and Python function calls with the `function` token so other Winc themes keep their call highlighting while the plugin is enabled
 
 ## 0.1.0
 
