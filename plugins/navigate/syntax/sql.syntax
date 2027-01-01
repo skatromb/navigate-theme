@@ -1,0 +1,317 @@
+# Navigate theme grammar for SQL with embedded dbt / Jinja.
+# Maps SQL constructs to Navigate roles (see DESIGN.md):
+# - Declarations: created tables, views, functions, procedures and CTE names are heading (bold header)
+# - Control flow: controlKeyword (important), only in Jinja tags
+# - Comments: comment (italic ochre)
+# - Strings: string, escape (green), Jinja inside keeps its colors
+# - Keywords, operators, types, template delimiters: insignificant
+# - Columns, tables, function calls, constants: text / number (regular)
+#
+# The Jinja modes are duplicated in jinja.syntax: keep both in sync.
+
+language sql
+name SQL
+extensions sql
+comment line "--"
+comment block "/*" "*/"
+ignore-case
+indent-after "("
+editor single-quotes backticks
+string-prefixes N E X B
+
+keywords keyword
+  account add all alter analyse analyze and any array as asc assert_rows_modified asymmetric at authorization
+  before begin between both break by call cascade case cast check collate collation column commit concurrently
+  connect connection constraint contains continue create cross cube current current_catalog current_date
+  current_role current_schema current_time current_timestamp current_user database day dayofweek dayofyear
+  declare default deferrable define delete desc describe distinct do drop each else elseif end enum escape
+  except exclude exec execute exists exit explain external extract fetch filter first following for foreign
+  freeze from full function generated grant graph_table group grouping groups gscluster hash having hour
+  identity if ignore ilike in increment index initially inner inout insert intersect into is isnull isoweek
+  isoyear issue iterate join key language last lateral leading leave left like limit localtime localtimestamp
+  lookup loop merge microsecond millisecond minus minute month name nanosecond natural new no not notnull
+  nulls of offset on only or order organization out outer over overlaps partition percent pivot placing
+  preceding primary procedure proto qualify quarter range recursive references regexp rename repeat replace
+  respect restrict return returning returns revoke right rlike rollback rollup row rows sample schema second
+  select session_user set sets show signal similar some start struct symmetric system system_user table
+  tablesample temporary then to top trailing transaction treat trigger truncate try_cast unbounded union
+  unique unnest unpivot update use user using values variadic verbose view week when whenever where while
+  window with within without year zone
+
+mode main
+  @literals
+  /(?i:create)\b/ keyword push create
+  /(?i:show[ \t]+create|copy[ \t]+grants)\b/ keyword
+  /(?i:returns[ \t]+table)\b/ keyword push create_columns
+  /(?i:(?:try_|safe_)?cast)[ \t]*\(/ keyword ahead 1 push cast_open
+  /(?i:as)\b/ keyword push alias
+  /(?i:select[ \t]+as[ \t]+(?:struct|value))\b/ keyword
+  /(?i:returns|window)\b/ keyword push plain_name
+  /(?i:generated[ \t]+always|export[ \t]+data)\b/ keyword
+  /(?i:escape)\b/ keyword push escape_character
+  /(?i:add|modify[ \t]+column)\b/ keyword push add_column
+  /(?i:alter[ \t]+column)\b/ keyword push alter_column
+  /(?i:date|time|timestamp|datetime|interval)/ type ahead /[ \t]*['"]/
+  /(?i:struct|array)[ \t]*</ text ahead 1
+  /(?i:all|and|any|as|between|by|check|cube|distinct|else|except|exists|from|having|ilike|in|intersect|is|join|key|like|not|on|or|over|qualify|rollup|select|sets|some|then|union|unique|using|values|when|where)\(/ keyword ahead 1
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*[.(]/ text ahead 1
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading ahead /[ \t]+(?i:as)(?:[ \t]+(?i:not[ \t]+)?(?i:materialized))?[ \t]*\(/
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /::/ operator push type_name
+  /\./ punctuation push after_dot
+  /:/ punctuation push after_dot
+  /@/ text push after_dot
+  /[()\[\]{},;]/ punctuation
+  /[-+*\/%=<>!|&^~]/ operator
+
+fragment trivia
+  @jinja_template
+  /\{#/ comment push jinja_comment
+  /[ \t]+/ skip
+  /--.*/ comment
+  /#.*/ comment
+  /\/\*/ comment push block_comment
+
+fragment literals
+  @trivia
+  /(?i:[bnerx]|rb|br)?'/ string push single_quoted
+  /(?i:[bnerx]|rb|br)?'''/ string ahead /(?:(?:[^']|[A-Za-z]'[A-Za-z])*$|[^'](?:[^']|'[A-Za-z0-9_])*''')/ push triple_single_quoted
+  /'\\'/ string ahead /(?:,[ \t]+['A-Za-z0-9]|\)(?:[^']|$)|[ \t]*\|\|)/
+  /\$[A-Za-z_]*\$[^$']*'[^$']*\$[A-Za-z_]*\$/ string
+  /(?i:[bnerx]|rb|br)?"/ string push double_quoted
+  /(?i:[bnerx]|rb|br)?"""/ string push triple_double_quoted
+  /"""(?:[^"]+""[^"]+)?"/ string
+  /`/ punctuation push backticked
+  /(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/ number
+
+mode block_comment kind comment
+  /\*\// comment pop
+
+fragment sql_string
+  @jinja_template
+  /\{#/ comment push jinja_comment
+  /\{%[-0-9.]*[a-z]?\}/ string
+  /\{\{+[^{}']*\}[ \t]*,/ string
+  /\\./ escape
+
+mode single_quoted kind string
+  @sql_string
+  /''/ string
+  /\{[{%#]\}?[%_.*]*'/ string pop
+  /'/ string pop
+
+mode double_quoted kind string
+  @sql_string
+  /\{[{%#]\}?[%_.*]*"/ string pop
+  /"/ string pop
+
+mode triple_single_quoted kind string
+  @sql_string
+  /'''/ string pop
+
+mode triple_double_quoted kind string
+  @sql_string
+  /"""/ string pop
+
+mode backticked eol-pop
+  @jinja_template
+  /\./ punctuation
+  /`/ punctuation pop
+
+mode after_dot fallthrough eol-pop
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text pop
+
+mode alias fallthrough eol-pop
+  /[ \t]+/ skip
+  /(?i:begin|declare|delete|identity|insert|merge|(?:not[ \t]+)?materialized|of|select|update|with)\b/ word else keyword pop
+  /(?i:enum)[ \t]*\(/ keyword ahead 1 pop
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text pop
+
+mode plain_name fallthrough eol-pop
+  /[ \t]+/ skip
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text pop
+
+mode escape_character fallthrough eol-pop
+  /[ \t]+/ skip
+  /'\\'/ string pop
+
+mode parens base main
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode cast_open
+  /\(/ punctuation switch cast
+
+mode cast base main
+  /(?i:from|where)\b/ keyword pop
+  /\(/ punctuation push parens
+  /\)/ punctuation pop
+  /(?i:as)\b/ keyword switch cast_type
+
+mode cast_type
+  /(?i:from|where)\b/ keyword pop
+  /[0-9]+/ type
+  @literals
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type
+  /\(/ punctuation open
+  /\)/ punctuation close
+  /[<>\[\],.:]/ punctuation
+
+fragment type
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_.\x80-\xFF]*(?i:[ \t]+(?:precision|varying)\b)?(?:[ \t]*\([ \t]*(?:[0-9]+|(?i:max))(?:[ \t]*,[ \t]*[0-9]+)?[ \t]*\))?(?i:[ \t]+(?:with|without)[ \t]+time[ \t]+zone)?(?:[ \t]*\[[ \t]*[0-9]*[ \t]*\])*/ type pop
+
+mode type_name fallthrough eol-pop
+  /[ \t]+/ skip
+  @type
+  /(?i:array|map|range|struct|table)</ type switch type_arguments
+
+mode type_arguments
+  /[A-Za-z0-9_\x80-\xFF]+/ type
+  @literals
+  /=/ operator
+  /</ punctuation open
+  />/ punctuation close
+  /[()\[\],.:]/ punctuation
+
+mode add_column fallthrough eol-pop
+  /[ \t]+/ skip
+  /(?i:column|if[ \t]+not[ \t]+exists)\b/ keyword
+  /(?i:check|constraint|foreign|index|key|partition|primary|unique)\b/ keyword pop
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*|"[^"]*"/ text switch type_name
+  /`/ punctuation switch backticked_type_name
+
+mode backticked_type_name
+  @jinja_template
+  /`/ punctuation switch type_name
+
+mode alter_column fallthrough eol-pop
+  @jinja_template
+  /(?i:(?:set[ \t]+data[ \t]+)?type)\b/ keyword switch type_name
+  /[ \t]+/ skip
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*|"[^"]*"/ text switch alter_column_type
+  /`/ punctuation switch backticked_alter_column
+
+mode backticked_alter_column
+  @jinja_template
+  /`/ punctuation switch alter_column_type
+
+mode alter_column_type fallthrough eol-pop
+  /[ \t]+/ skip
+  /(?i:(?:set[ \t]+data[ \t]+)?type)\b/ keyword switch type_name
+
+mode create fallthrough
+  @jinja_template
+  /[ \t]+/ skip
+  /(?i:or|replace|temp|temporary|materialized|aggregate|dynamic|event|external|foreign|global|hybrid|iceberg|local|recursive|secure|snapshot|transient|unlogged|virtual)\b/ keyword
+  /(?i:table[ \t]+function|table|view|function|procedure|macro)\b[ \t]*/ keyword switch create_name
+
+mode create_name fallthrough eol-pop
+  @jinja_template
+  /(?i:if[ \t]+not[ \t]+exists)\b[ \t]*/ keyword
+  /(?i:on)\b/ keyword pop
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF-]*\./ text ahead 1
+  /`/ punctuation push backticked
+  /"[^"]*"/ string
+  /\./ punctuation
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch create_columns
+  /[ \t]*\(/ punctuation lead-space switch column_name
+
+mode create_columns fallthrough
+  @trivia
+  /[ \t]*\(/ punctuation lead-space switch column_name
+
+mode column_name base column_rest
+  /(?i:in|inout|out|variadic)\b/ keyword
+  /(?i:(?:primary|foreign)[ \t]+key|constraint|like|unique[ \t]+(?:key|index)|exclude[ \t]+using)\b/ keyword switch column_rest
+  /(?i:unique|check|exclude)[ \t]*\(/ keyword ahead 1 switch column_rest
+  /(?i:key|index)/ keyword ahead /[ \t]+[A-Za-z0-9_\x80-\xFF]+[ \t]*\([ \t]*[A-Za-z_"`\x80-\xFF]/ switch column_rest
+  /(?i:select|with)\b/ keyword switch parens
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text switch column_type
+  /"/ text switch quoted_column
+  /`/ punctuation switch backticked_column
+  /\{\{[-+]?/ punctuation switch jinja_column
+
+mode jinja_column base jinja_base
+  /[-+]?\}\}/ punctuation switch column_type
+  /[-+]?\}\}/ punctuation ahead /[A-Za-z0-9_.]/ switch column_name
+
+mode quoted_column
+  @jinja_template
+  /"/ text switch column_type
+
+mode backticked_column
+  @jinja_template
+  /`/ punctuation switch column_type
+
+mode column_type base column_rest
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_.\x80-\xFF]*(?i:[ \t]+(?:precision|varying)\b)?(?:[ \t]*\([ \t]*(?:[0-9]+|(?i:max))(?:[ \t]*,[ \t]*[0-9]+)?[ \t]*\))?(?i:[ \t]+(?:with|without)[ \t]+time[ \t]+zone)?(?:[ \t]*\[[ \t]*[0-9]*[ \t]*\])*/ type switch column_rest
+
+mode column_rest base main
+  /,/ punctuation switch column_name
+  /</ punctuation ahead /[ \t]*(?:[A-Za-z_\x80-\xFF]|$)/ push type_arguments
+  /(?i:unsigned|zerofill)\b/ type
+  /\(/ punctuation push parens
+  /\)/ punctuation pop
+
+fragment jinja_template
+  /\{\{[-+]?/ punctuation push jinja_expression
+  /\{%[-+]?/ punctuation push jinja_tag_start
+
+mode jinja_comment kind comment
+  /#\}/ comment pop
+
+mode jinja_base
+  /[ \t]+/ skip
+  /'/ string push jinja_single_quoted
+  /"/ string push jinja_double_quoted
+  /\\./ escape
+  /(?:if|else)\b/ controlKeyword
+  /(?:and|or|not|in|is)\b/ operator
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ number
+  /\./ punctuation push after_dot
+  /\{/ punctuation push jinja_dict
+  /[()\[\],:}]/ punctuation
+  /[-+*\/%~|=!<>]/ operator
+
+mode jinja_dict base jinja_base
+  /\{/ punctuation open
+  /\}/ punctuation close
+
+mode jinja_expression base jinja_base
+  /[-+]?\}\}/ punctuation pop
+
+mode jinja_tag base jinja_base
+  /[-+]?%\}/ punctuation pop
+
+mode jinja_clause base jinja_tag
+  /(?:as|import|recursive|required|scoped|with(?:out)?[ \t]+context|ignore[ \t]+missing)\b/ keyword
+  /[A-Za-z_]+[\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode jinja_tag_start base jinja_tag
+  /(?:if|elif|else|endif|endfor|break|continue)\b/ controlKeyword switch jinja_tag
+  /for\b/ controlKeyword switch jinja_for
+  /(?:macro|test|materialization|snapshot)\b/ keyword switch jinja_declaration
+  /(?:block|from|import|include)\b/ keyword switch jinja_clause
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ keyword switch jinja_tag
+
+mode jinja_for base jinja_tag
+  /in\b/ controlKeyword switch jinja_clause
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode jinja_declaration base jinja_tag
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch jinja_tag
+
+mode jinja_single_quoted kind string
+  @jinja_template
+  /\{[{%](?:[^'}\\%]|\\.)*'/ string pop
+  /\{%[-0-9.]*[a-z]?\}/ string
+  /\\./ escape
+  /'/ string pop
+
+mode jinja_double_quoted kind string
+  @jinja_template
+  /\{[{%](?:[^"}\\%]|\\.)*"/ string pop
+  /\{%[-0-9.]*[a-z]?\}/ string
+  /\\./ escape
+  /"/ string pop

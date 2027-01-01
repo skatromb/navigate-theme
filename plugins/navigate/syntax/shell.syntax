@@ -1,0 +1,248 @@
+# Navigate theme grammar for Shell.
+# Maps Shell constructs to Navigate roles (see DESIGN.md):
+# - Declarations: heading (bold header)
+# - Control flow: controlKeyword (important), only where a command can start
+# - Comments: comment (italic ochre)
+# - Strings, heredocs, case patterns, expansion defaults: string, escape (green)
+# - Pure syntax, options, redirections, expansion delimiters: insignificant
+# - Regular code, commands, arguments, variables: text / variable (regular)
+
+language shell
+name Shell
+extensions sh bash zsh ksh ash
+files .bashrc .bash_profile .bash_aliases .bash_logout .zshrc .zprofile .zshenv .zlogin .zlogout
+files .profile .envrc PKGBUILD APKBUILD
+interpreters sh bash zsh ksh dash ash mksh
+comment line "#"
+indent-after "{"
+editor single-quotes backticks
+first-line shebang
+
+fragment redirects
+  /[<>]\(/ punctuation push command_sub
+  /[0-9]*(?:>>|>\||<>|>|<)[ \t]*|&>>?[ \t]*/ operator push redirect_target
+  /[0-9]*[<>]&(?:[0-9]+-?|-)?/ operator
+  /[0-9]*<<<[ \t]*/ operator push redirect_target
+  /[0-9]*<<[ \t]*/ operator push heredoc_tag
+  /[0-9]*<<-[ \t]*/ operator push heredoc_tag_indent
+
+mode main base expansions
+  @redirects
+  /[ \t]*#.*$/ comment lead-space
+  /[ \t]+(?:-[^\s=;&|()<>"'`$\\{}\[\]-]|--)[^\s=;&|()<>"'`$\\{}\[\]]*=?/ operator lead-space if-value push args
+  /[ \t]+/ skip if-value push args
+  /[ \t]+/ skip
+  /if|then|elif|else|fi|do|done|while|until|esac/ controlKeyword
+  /exit|return|break|continue/ controlKeyword push args
+  /for|select/ controlKeyword push for_header
+  /case/ controlKeyword push case_header
+  /function/ keyword push function_name
+  /declare|typeset|local|export|readonly/ keyword push declare_args
+  /time(?:[ \t]+-p)?|coproc/ keyword
+  /[!{}]/ punctuation
+  /\[\[/ punctuation push double_test
+  /\[/ punctuation push single_test
+  /\(\(/ punctuation push arithmetic
+  /\(/ punctuation push command_sub
+  /\([ \t]*\)/ punctuation not-value
+  /[^\s;&|()<>"'`$\\=\[]+/ heading ahead /[ \t]*\([ \t]*\)/
+  /[A-Za-z_][A-Za-z0-9_]*/ text ahead /\[|\+?=/ push after_name
+  /[^\s;&|()<>"'`$\\=\[]+/ text push args
+  /\\$/ operator
+  /\\./ text push args
+  /"/ string push double_quoted
+  /'/ string push single_quoted
+  /\$'/ string push ansi_quoted
+  /\$"/ string push double_quoted
+  /;;&?|;&|&&|\|\||\|&|[;&|]/ operator
+
+mode shebang fallthrough eol-pop
+  /#!.*$/ punctuation pop
+
+mode command_sub base main
+  /\)/ punctuation pop
+
+mode args fallthrough eol-pop base word
+  @redirects
+  /[ \t]+/ skip
+  /(?:^|[ \t]+)#.*$/ comment lead-space
+  /(?:^|[ \t]+)(?:-[^\s=;&|()<>"'`$\\{}\[\]-]|--)[^\s=;&|()<>"'`$\\{}\[\]]*=?/ operator lead-space
+  /\\$/ operator next-line push args
+
+mode declare_args fallthrough eol-pop base args
+  /#.*$/ comment
+  /[A-Za-z_][A-Za-z0-9_]*/ text ahead /\[|\+?=/ push after_name
+  /\\$/ operator next-line push declare_args
+
+mode after_name fallthrough eol-pop
+  /\[/ punctuation push subscript
+  /\+?=\(/ punctuation switch array
+  /\+?=/ operator switch assigned_value
+
+mode assigned_value fallthrough eol-pop base word
+  /[<>]\(/ punctuation push command_sub
+  /[ \t]+/ skip not-value pop
+
+mode redirect_target fallthrough eol-pop base word
+
+mode array base word
+  /[<>]\(/ punctuation push command_sub
+  /[ \t]+/ skip
+  /(?:^|[ \t]+)#.*$/ comment lead-space
+  /\[/ punctuation push subscript
+  /\+?=/ operator
+  /\\$/ operator
+  /\)/ punctuation pop
+
+mode word base expansions
+  /[^\s;&|()<>"'`$\\]+/ text
+  /\\./ escape
+  /"/ string push double_quoted
+  /'/ string push single_quoted
+  /\$'/ string push ansi_quoted
+  /\$"/ string push double_quoted
+  /\$/ text ahead /$|[^A-Za-z0-9_@*#?!$({"'-]/
+
+mode expansions
+  /\$\(\(/ punctuation push arithmetic
+  /\$\(/ punctuation push command_sub
+  /\$\{/ punctuation push expansion
+  /\$\{[#!]/ punctuation push expansion
+  /\$/ punctuation ahead /[A-Za-z0-9_@*#?!$-]/ push variable_name
+  /`/ punctuation push backtick
+
+mode variable_name fallthrough eol-pop
+  /[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?!$-]/ variable pop
+
+mode backtick base backtick_args
+  /if|then|elif|else|fi|for|do|done|while|until|case|esac|exit|return|break|continue/ controlKeyword
+  /[^\s;&|()<>"'`$\\]+/ text switch backtick_args
+
+mode backtick_args base args
+  /`/ punctuation pop
+  /[;&|()]+/ operator switch backtick
+  /[0-9]*(?:>>|>\||<>|<<<|>|<)|&>>?/ operator
+  /[0-9]*[<>]&(?:[0-9]+-?|-)?/ operator
+  /\\$/ operator
+
+mode expansion base expansion_operator
+  /[A-Za-z_][A-Za-z0-9_]*|[0-9]+|[@*?$-]/ variable switch expansion_operator
+
+mode expansion_operator base expansions
+  /\}/ punctuation pop
+  /\[/ punctuation push subscript
+  /"/ string push double_quoted
+  /:/ operator switch expansion_slice
+  /:?[-=+?]/ operator switch expansion_default
+  /##?|%%?|\^\^?|,,?/ operator switch expansion_affix
+  /\/[\/#%]?/ operator switch expansion_replace
+  /[@*!]/ operator
+
+mode expansion_slice base arithmetic_base
+  /\}/ punctuation pop
+
+mode expansion_default kind string base expansions
+  /\}/ punctuation pop
+  /"/ string push double_quoted
+  /\\./ escape
+  /[^}"\\$`*?\/]+/ string
+
+mode expansion_affix kind string base expansion_default
+  /[*?]/ operator
+
+mode expansion_replace kind string base expansion_default
+  /[*?\/]/ operator
+
+mode subscript eol-pop base arithmetic_base
+  /[@*]/ operator
+  /\]/ punctuation pop
+
+mode arithmetic_base base expansions
+  /[ \t]+/ skip
+  /[A-Za-z0-9_#@.\x80-\xFF]+/ text
+  /[-+*\/%<>=!&|^~?:,;]+/ operator
+  /\\$/ operator
+  /\[/ punctuation push subscript
+  /\(/ punctuation push arithmetic_group
+  /"/ string push double_quoted
+  /'/ string push single_quoted
+
+mode arithmetic base arithmetic_base
+  /\)\)/ punctuation not-value pop
+
+mode arithmetic_group base arithmetic_base
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode double_test base args
+  /[=!]=?|=~|&&|\|\|?|[()<>]/ operator
+  /(?:^|[ \t]+)\]\]/ punctuation lead-space pop
+  /\\$/ operator
+
+mode single_test fallthrough eol-pop base args
+  /[=!]=?/ operator
+  /(?:^|[ \t]+)\]/ punctuation lead-space pop
+  /\\$/ operator next-line push single_test
+
+mode for_header fallthrough eol-pop
+  /[ \t]+/ skip
+  /in/ controlKeyword switch args
+  /[A-Za-z_][A-Za-z0-9_]*/ text
+  /\(\(/ punctuation switch arithmetic
+
+mode function_name fallthrough eol-pop
+  /[ \t]+/ skip
+  /[^\s;&|()<>"'`$\\]+/ heading pop
+
+mode case_header base word
+  /[ \t]+/ skip
+  /(?:^|[ \t]+)in/ controlKeyword lead-space switch case_pattern
+
+mode case_pattern kind string base expansions
+  /[ \t]+/ skip
+  /(?:^|[ \t]+)#.*$/ comment lead-space
+  /esac/ controlKeyword pop
+  /[(|*?]/ punctuation
+  /\)/ punctuation not-value switch case_body
+  /[^\s;()|*?"'`$\\]+/ string
+  /\\./ escape
+  /"/ string push double_quoted
+  /'/ string push single_quoted
+
+mode case_body base main
+  /;;&?|;&/ punctuation switch case_pattern
+  /esac\b/ controlKeyword pop
+
+mode double_quoted kind string base expansions
+  /"/ string pop
+  /\\./ escape
+  /[^"$`\\]+/ string
+
+mode single_quoted kind string
+  /'/ string pop
+  /[^']+/ string
+
+mode ansi_quoted kind string
+  /'/ string pop
+  /\\./ escape
+  /[^'\\]+/ string
+
+mode heredoc_tag fallthrough eol-pop
+  /'[^']+'|"[^"]+"|\\[^\s;&|()<>"'`$\\]+/ string next-line push heredoc_raw delim "'\"\\" "$"
+  /[^\s;&|()<>"'`$\\]+/ string next-line push heredoc delim "" "$"
+
+mode heredoc_tag_indent fallthrough eol-pop
+  /'[^']+'|"[^"]+"|\\[^\s;&|()<>"'`$\\]+/ string next-line push heredoc_raw_indent delim "'\"\\" "$"
+  /[^\s;&|()<>"'`$\\]+/ string next-line push heredoc_indent delim "" "$"
+
+mode heredoc_raw kind string until-delim line
+
+mode heredoc_raw_indent kind string until-delim line indent
+
+mode heredoc kind string until-delim line base heredoc_body
+
+mode heredoc_indent kind string until-delim line indent base heredoc_body
+
+mode heredoc_body base expansions
+  /\\./ escape
+  /[^$`\\]+/ string

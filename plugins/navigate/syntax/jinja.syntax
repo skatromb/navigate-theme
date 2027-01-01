@@ -1,0 +1,91 @@
+# Navigate theme grammar for Jinja.
+# Maps Jinja constructs to Navigate roles (see DESIGN.md):
+# - Declarations: names after `macro`, `test`, `materialization`, `snapshot` are heading (bold header)
+# - Control flow: controlKeyword (important)
+# - Comments: comment (italic ochre)
+# - Strings: string, escape (green), nested templates keep their colors
+# - Delimiters, tag names, operators: insignificant
+# - Template text, variables, filters, constants: text / number (regular)
+#
+# The Jinja modes are duplicated in sql.syntax: keep both in sync.
+
+language jinja
+name Jinja
+extensions j2 jinja jinja2
+comment block "{#" "#}"
+comment block "<!--" "-->"
+name-chars "-"
+indent-after "{"
+tag-indent
+indent-unit "  "
+editor names-in-strings
+
+mode main
+  @jinja_template
+  /\{#/ comment push jinja_comment
+
+fragment jinja_template
+  /\{\{[-+]?/ punctuation push jinja_expression
+  /\{%[-+]?/ punctuation push jinja_tag_start
+
+mode jinja_comment kind comment
+  /#\}/ comment pop
+
+mode jinja_base
+  /[ \t]+/ skip
+  /'/ string push jinja_single_quoted
+  /"/ string push jinja_double_quoted
+  /\\./ escape
+  /(?:if|else)\b/ controlKeyword
+  /(?:and|or|not|in|is)\b/ operator
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ number
+  /\./ punctuation push after_dot
+  /\{/ punctuation push jinja_dict
+  /[()\[\],:}]/ punctuation
+  /[-+*\/%~|=!<>]/ operator
+
+mode after_dot fallthrough eol-pop
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text pop
+
+mode jinja_dict base jinja_base
+  /\{/ punctuation open
+  /\}/ punctuation close
+
+mode jinja_expression base jinja_base
+  /[-+]?\}\}/ punctuation pop
+
+mode jinja_tag base jinja_base
+  /[-+]?%\}/ punctuation pop
+
+mode jinja_clause base jinja_tag
+  /(?:as|import|recursive|required|scoped|with(?:out)?[ \t]+context|ignore[ \t]+missing)\b/ keyword
+  /[A-Za-z_]+[\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode jinja_tag_start base jinja_tag
+  /(?:if|elif|else|endif|endfor|break|continue)\b/ controlKeyword switch jinja_tag
+  /for\b/ controlKeyword switch jinja_for
+  /(?:macro|test|materialization|snapshot)\b/ keyword switch jinja_declaration
+  /(?:block|from|import|include)\b/ keyword switch jinja_clause
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ keyword switch jinja_tag
+
+mode jinja_for base jinja_tag
+  /in\b/ controlKeyword switch jinja_clause
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode jinja_declaration base jinja_tag
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch jinja_tag
+
+mode jinja_single_quoted kind string
+  @jinja_template
+  /\{[{%](?:[^'}\\%]|\\.)*'/ string pop
+  /\{%[-0-9.]*[a-z]?\}/ string
+  /\\./ escape
+  /'/ string pop
+
+mode jinja_double_quoted kind string
+  @jinja_template
+  /\{[{%](?:[^"}\\%]|\\.)*"/ string pop
+  /\{%[-0-9.]*[a-z]?\}/ string
+  /\\./ escape
+  /"/ string pop
