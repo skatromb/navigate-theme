@@ -101,19 +101,22 @@
       "foreground": "#f5f4f0",
       "bold": true
     },
-    "function.declaration:rust": {
+    "emphasis": {
+      "foreground": "#e0ded8",
+      "italic": true
+    },
+    "strong": {
+      "foreground": "#e0ded8",
+      "bold": true
+    },
+    "link": "#949ca8",
+    "separator": "#949ca8",
+    "stringVerbatim:markdown": "#d69676",
+    "function.declaration": {
       "foreground": "#f5f4f0",
       "bold": true
     },
-    "method.declaration:rust": {
-      "foreground": "#f5f4f0",
-      "bold": true
-    },
-    "function.declaration:python": {
-      "foreground": "#f5f4f0",
-      "bold": true
-    },
-    "method.declaration:python": {
+    "method.declaration": {
       "foreground": "#f5f4f0",
       "bold": true
     }

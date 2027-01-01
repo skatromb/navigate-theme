@@ -1,0 +1,229 @@
+# Navigate theme grammar for Dockerfile.
+# Maps Dockerfile constructs to Navigate roles (see DESIGN.md):
+# - FROM image and stage names: heading (bold header)
+# - Shell control flow: controlKeyword (important)
+# - Comments and parser directives: comment (italic ochre)
+# - Quoted strings, COPY/ADD heredocs: string (green), with interpolation
+# - Instructions, flags, operators, continuations: insignificant
+# - Arguments, commands, variable names: text (regular)
+
+language dockerfile
+name Dockerfile
+extensions dockerfile
+files Dockerfile Containerfile
+prefixes Dockerfile. Containerfile.
+
+comment line "#"
+indent-after "{"
+editor single-quotes backticks
+
+mode main
+  /^[ \t]*#.*$/ comment lead-space
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?FROM)/ keyword lead-space ahead /[ \t]|$/ push from_line
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?(?:RUN|CMD|ENTRYPOINT|SHELL|COPY|ADD|VOLUME))/ keyword lead-space ahead /(?:[ \t]+--[A-Za-z][^ \t]*)*[ \t]*\[[ \t]*(?:\]|\\?[ \t]*$|"(?:[^"\\]|\\.)*"[ \t]*(?:,|\\?$|\][ \t]*$))/ push exec_line
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?RUN)/ keyword lead-space ahead /(?:[ \t]+--[A-Za-z][^ \t]*)*[ \t]+<<-?[ \t]*["'A-Za-z_]/ push run_heredoc
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?(?:RUN|CMD|ENTRYPOINT))/ keyword lead-space ahead /[ \t]|$/ push shell_line
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?HEALTHCHECK)/ keyword lead-space ahead /[ \t]|$/ push healthcheck
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?(?:ARG|ENV|WORKDIR|SHELL|COPY|ADD|LABEL|VOLUME|EXPOSE|USER|STOPSIGNAL))/ keyword lead-space ahead /[ \t]|$/ push args_line
+  /^[ \t]*(?i:(?:ONBUILD[ \t]+)?MAINTAINER)/ keyword lead-space ahead /[ \t]|$/ push plain_line
+  /^[ \t]*(?i:ONBUILD)/ keyword lead-space ahead /[ \t]*\\?$/
+  /^[ \t]*(?:&&|\|\|)/ punctuation lead-space push shell_line
+  /\\[ \t]*$/ punctuation
+  /[^ \t\\]+/ text
+
+mode plain_line eol-pop
+  /.+/ text
+
+mode variable fallthrough eol-pop
+  /[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?!$-]/ text pop
+
+mode expansions
+  /\$[A-Za-z0-9_@*#?!$-]/ punctuation ahead 1 push variable
+  /\$\{[#!]?/ punctuation push brace
+
+mode brace
+  /\}/ punctuation value pop
+  /\[[@*]\]|[\[\]$]/ punctuation
+  /[A-Za-z0-9_]+|[@*?]/ text
+  /:?[-+=?]|##?|%%?|\/\/?|\^\^?|,,?|[:@]/ punctuation switch brace_word
+
+mode brace_word kind string base expansions
+  /\}/ punctuation value pop
+  /\\./ escape
+  /"/ string push shell_dq
+
+mode string_expansions base expansions
+  /\\./ escape
+
+mode flag_value fallthrough eol-pop base expansions
+  /[=,]/ punctuation
+  /"[^"]*"|'[^']*'/ string
+  /[^ \t=,$"'\\]+|\\[^ \t]/ text
+
+mode heading_brace kind heading
+  /\$\{/ punctuation open
+  /\}/ punctuation close
+  /:[-+?]|\$/ punctuation
+  /[^${}:]+/ heading
+
+mode line_parts base expansions
+  /^[ \t]*#.*$/ comment lead-space
+  /(?:^|[ \t]+)--[A-Za-z][A-Za-z0-9_-]*/ punctuation lead-space
+  /(?:^|[ \t]+)--[A-Za-z][A-Za-z0-9_-]*=/ punctuation lead-space push flag_value
+  /[ \t]+/ skip
+
+mode from_line kind heading eol-pop base line_parts
+  /^[ \t]*#.*$/ comment lead-space next-line push from_line
+  /^[ \t]+$/ skip next-line push from_line
+  /\\[ \t]*$/ punctuation next-line push from_line
+  /(?:^|[ \t]+)(?i:AS)/ keyword lead-space ahead /[ \t]|$/
+  /\$\{/ punctuation push heading_brace
+  /\$/ punctuation
+  /[^ \t$\\]+/ heading
+
+mode exec_line eol-pop base line_parts
+  /^[ \t]*#.*$/ comment lead-space next-line push exec_line
+  /^[ \t]+$/ skip next-line push exec_line
+  /\\[ \t]*$/ punctuation next-line push exec_line
+  /[\[\],]/ punctuation
+  /"/ string push exec_string
+
+mode exec_string kind string eol-pop base string_expansions
+  /"/ string pop
+
+mode args_line eol-pop base line_parts
+  /^[ \t]*#.*$/ comment lead-space next-line push args_line
+  /^[ \t]+$/ skip next-line push args_line
+  /\\[ \t]*$/ punctuation next-line push args_line
+  /(?:^|[ \t]+)[A-Za-z0-9_.][A-Za-z0-9_.-]*=/ text lead-space ahead 1
+  /(?:^|[ \t]+)<<-?/ punctuation lead-space push copy_delimiter
+  /=/ punctuation
+  /[^ \t"'$\\=][^ \t"'$\\]*|\\./ text
+  /"/ string push args_dq
+  /'/ string push args_sq
+
+mode args_dq kind string eol-pop base string_expansions
+  /\\[ \t]*$/ punctuation next-line push args_dq_rest
+  /"/ string pop
+
+mode args_dq_rest kind string eol-pop base string_expansions
+  /^[ \t]*#.*$/ comment lead-space next-line push args_dq_rest
+  /\\[ \t]*$/ punctuation next-line push args_dq_rest
+  /"/ string switch args_line
+
+mode args_sq kind string eol-pop
+  /\\[ \t]*$/ punctuation next-line push args_sq_rest
+  /'/ string pop
+
+mode args_sq_rest kind string eol-pop
+  /^[ \t]*#.*$/ comment lead-space next-line push args_sq_rest
+  /\\[ \t]*$/ punctuation next-line push args_sq_rest
+  /'/ string switch args_line
+
+mode copy_delimiter fallthrough eol-pop
+  /"[^"]+"|'[^']+'|[^ \t"'<]+/ string next-line push copy_heredoc delim "'\"" "$"
+
+mode copy_heredoc kind string until-delim line indent
+
+mode healthcheck eol-pop base line_parts
+  /^[ \t]*#.*$/ comment lead-space next-line push healthcheck
+  /^[ \t]+$/ skip next-line push healthcheck
+  /\\[ \t]*$/ punctuation next-line push healthcheck
+  /(?:^|[ \t]+)(?i:CMD)/ keyword lead-space ahead /[ \t]|$/ switch shell_line
+  /(?:^|[ \t]+)(?i:CMD)/ keyword lead-space ahead /[ \t]*\[[ \t]*(?:\]|\\?[ \t]*$|"(?:[^"\\]|\\.)*"[ \t]*(?:,|\\?$|\][ \t]*$))/ switch exec_line
+  /[^ \t$\\]+/ text
+
+mode run_heredoc eol-pop base shell_line
+  /(?:^|[ \t]+)<<-?[ \t]*/ punctuation lead-space push run_delimiter
+
+mode run_delimiter fallthrough eol-pop
+  /"[^"]+"|'[^']+'|[A-Za-z_][A-Za-z0-9_.-]*/ punctuation next-line embed shell delim "'\" \t" "$" delim-line
+
+mode shell_line eol-pop base shell
+  /^[ \t]*#.*$/ comment lead-space next-line push shell_line
+  /(?:^|[ \t]+)#.*\\[ \t]*$/ comment lead-space next-line push shell_line
+  /^[ \t]+$/ skip next-line push shell_line
+  /\\[ \t]*$/ punctuation next-line push shell_line
+  /^[ \t]*<<-?[ \t]*/ punctuation lead-space push run_delimiter
+  /[A-Za-z_][A-Za-z0-9_-]*/ heading if-not-value ahead /[ \t]*\([ \t]*\)/
+  /[^ \t"'$`\\;&|<>()*]+/ string if-not-value not-value ahead /[^ \t"'$`\\;&<>()]*[ \t]*(?:\|[^;&()]*)?\)/
+  /\*/ punctuation if-not-value not-value ahead /[^ \t"'$`\\;&<>()]*[ \t]*(?:\|[^;&()]*)?\)/
+
+mode shell base shell_atoms
+  /(?:^|[ \t]+)#.*$/ comment lead-space
+  /[ \t]+/ skip
+  /(?:if|then|elif|else|fi|do|done|while|until|esac|break|continue|return|exit)/ controlKeyword if-not-value
+  /(?:for|select)/ controlKeyword if-not-value push for_header
+  /case/ controlKeyword if-not-value push case_header
+  /(?:function|time|export|readonly|local|declare|typeset)/ keyword if-not-value
+  /(?:^|[ \t]+)--(?:mount|network|security|device)=/ punctuation lead-space push flag_value
+  /(?:^|[ \t]+)--?[A-Za-z0-9_][A-Za-z0-9_-]*=?|(?:^|[ \t]+)--/ punctuation lead-space value
+  /[A-Za-z_][A-Za-z0-9_]*=/ text ahead 1 value
+  /=/ punctuation value
+  /[{}!]|\[\[?|[!=]=|=~/ punctuation not-value
+  /\]\]?/ punctuation value
+  /&&?|\|[|&]?|;;?&?|;&/ punctuation not-value
+  /[0-9]*(?:<<<|<>|[<>]&[0-9-]?|>>|>\||[<>])|&>>?/ punctuation value
+  /[<>]\(/ punctuation not-value push subshell
+  /<<-?[ \t]*/ punctuation push shell_delimiter
+  /\(/ punctuation not-value push subshell
+  /\)/ punctuation not-value
+  /[^ \t"'$`\\;&|<>()=]+/ text value
+  /[A-Za-z_][A-Za-z0-9_]*==[^ \t"'$`\\;&|<>()]*/ text value
+  /[^ \t"'$`\\;&|<>()=]*[^ \t"'$`\\;&|<>()=A-Za-z0-9_][^ \t"'$`\\;&|<>()]*/ text value
+
+mode shell_atoms base expansions
+  /\\[ \t]*$/ punctuation
+  /\\./ escape value
+  /"/ string push shell_dq
+  /'/ string push shell_sq
+  /`/ punctuation not-value push backtick
+  /\$\(/ punctuation not-value push subshell
+  /\$\(\(/ punctuation ahead 1 push arithmetic
+
+mode case_header fallthrough base for_header
+  /in/ controlKeyword not-value pop
+
+mode for_header fallthrough base shell_atoms
+  /^[ \t]*#.*$/ comment lead-space
+  /[ \t]+/ skip
+  /in/ controlKeyword value pop
+  /[^ \t"'$`\\;&|<>()]+/ text
+
+mode subshell base shell
+  /\(/ punctuation not-value open
+  /\)/ punctuation value close
+
+mode backtick base shell
+  /`/ punctuation value pop
+
+mode arithmetic base shell_atoms
+  /\(/ punctuation open
+  /\)/ punctuation value close
+  /[A-Za-z0-9_]+/ text
+  /[-+*\/%=<>!&|^~?:,]+/ punctuation
+
+mode shell_dq kind string base string_expansions
+  /^[ \t]*#.*$/ comment lead-space
+  /\\[ \t]*$/ punctuation
+  /"/ string value pop
+  /(?:[^\\\x80-\xFF]|[\x80-\xFF]+)$/ string pop
+  /`/ punctuation not-value push backtick
+  /\$\(/ punctuation not-value push subshell
+  /\$\(\(/ punctuation ahead 1 push arithmetic
+
+mode shell_sq kind string
+  /^[ \t]*#.*$/ comment lead-space
+  /\\[ \t]*$/ punctuation
+  /'/ string value pop
+  /(?:[^\\\x80-\xFF]|[\x80-\xFF]+)$/ string pop
+
+mode shell_delimiter fallthrough eol-pop
+  /[A-Za-z_][A-Za-z0-9_.-]*/ string value next-line push shell_heredoc delim "" "$"
+  /"[^"]+"|'[^']+'/ string value next-line push shell_raw_heredoc delim "'\"" "$"
+
+mode shell_heredoc kind string until-delim line indent base string_expansions
+  /\$\(/ punctuation not-value push subshell
+  /\$\(\(/ punctuation ahead 1 push arithmetic
+
+mode shell_raw_heredoc kind string until-delim line indent

@@ -1,0 +1,206 @@
+# Navigate theme grammar for Markdown.
+# Maps Markdown constructs to Navigate roles (see DESIGN.md):
+# - Headings: heading (bold header)
+# - Inline code: stringVerbatim (inline code color), fenced code: embedded language
+# - Emphasis: strong (bold regular), emphasis (italic regular)
+# - Comments: comment (italic ochre)
+# - Link titles: string (green)
+# - Pure syntax, markers, URLs: insignificant
+# - Everything else: text (regular)
+#
+# Emphasis, code spans and links open only when they close on the same line, so nothing leaks.
+# Fences use punctuation: Winc reuses the fence kind for plain text inside the block.
+
+language markdown
+name Markdown
+extensions md markdown mdown mkd mkdn
+comment block "<!--" "-->"
+surround "*_~$"
+indent-unit "  "
+editor cjk-pairs
+first-line front_matter
+
+mode main base inline
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:python3?|py)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed python delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:rust|rs)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed rust delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:sql|postgres(?:ql)?|sqlite|mysql|plsql|bigquery)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed sql delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:jinja2?|j2)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed jinja delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:bash|shell|sh|zsh|ksh|console)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed shell delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:json[c5l]?)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed json delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:ya?ml)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed yaml delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:toml)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed toml delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:docker(?:file)?)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed dockerfile delim-run delim-line next-line
+  /^[ \t]*(?:```+|~~~+)[ \t]*(?i:markdown|md)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation lead-space embed markdown delim-run delim-line next-line
+  /^[ \t]*(?:```+[^`]*|~~~+.*)$/ punctuation lead-space embed-info delim-run delim-line next-line
+  /^ {0,3}#{1,6}[ \t]/ punctuation lead-space ahead 1 push heading_text
+  /^ {0,3}#{1,6}$/ punctuation lead-space
+  /^ {0,3}=+[ \t]*$/ punctuation lead-space
+  /^[ \t]*(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/ separator lead-space
+  /^[ \t]*(?:[-*+]|[0-9]{1,9}[.)])[ \t]/ punctuation lead-space ahead 1 push item_start
+  /^[ \t]*(?:[-*+]|[0-9]{1,9}[.)])$/ punctuation lead-space
+  /^[ \t]*>/ punctuation lead-space push quote_start
+  /^ {0,3}\[/ punctuation lead-space ahead /[^\^\[\]][^\[\]]*\]:[ \t]*(?:<[^<>]*>|[^\s<]\S*)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^()]*\)))?[ \t]*$/ push reference_id
+  /^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)+\|?[ \t]*$/ punctuation lead-space
+  /^[ \t]*\|[ \t]*:?-+:?[ \t]*\|[ \t]*$/ punctuation lead-space
+  /^[ \t]*\|/ punctuation lead-space push table_row
+
+mode front_matter fallthrough eol-pop
+  /^---[ \t]*$/ punctuation embed yaml delim "" "---" delim-line next-line
+
+fragment nested_blocks
+  /[ \t]+/ skip
+  /#{1,6}[ \t]/ punctuation ahead 1 push heading_text
+  /(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/ separator
+  /(?:[-*+]|[0-9]{1,9}[.)])[ \t]/ punctuation ahead 1
+  /(?:[-*+]|[0-9]{1,9}[.)])$/ punctuation
+  /\[[ xX]\][ \t]/ punctuation ahead 1
+  /\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)+\|?[ \t]*$/ punctuation
+  /\|/ punctuation push table_row
+
+mode item_start fallthrough eol-pop
+  @nested_blocks
+  />/ punctuation switch quote_start
+  /(?:```+|~~~+)[ \t]*(?i:python3?|py)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed python delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:rust|rs)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed rust delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:sql|postgres(?:ql)?|sqlite|mysql|plsql|bigquery)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed sql delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:jinja2?|j2)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed jinja delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:bash|shell|sh|zsh|ksh|console)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed shell delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:json[c5l]?)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed json delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:ya?ml)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed yaml delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:toml)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed toml delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:docker(?:file)?)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed dockerfile delim-run delim-line next-line
+  /(?:```+|~~~+)[ \t]*(?i:markdown|md)(?:[^A-Za-z0-9_+.\-`][^`]*)?$/ punctuation embed markdown delim-run delim-line next-line
+  /(?:```+[^`]*|~~~+.*)$/ punctuation embed-info delim-run delim-line next-line
+
+mode quote_start fallthrough eol-pop
+  @nested_blocks
+  />/ punctuation
+  /```[^`]*$/ punctuation next-line push quote_fence_3
+  /````+[^`]*$/ punctuation next-line push quote_fence_4
+  /~~~+.*$/ punctuation next-line push quote_fence_tilde
+
+mode quote_fence_3 fallthrough
+  /^[ \t]*(?:>[ \t]*)+```+[ \t]*$/ punctuation lead-space pop
+  /^[ \t]*>/ punctuation lead-space push quote_code
+
+mode quote_fence_4 fallthrough
+  /^[ \t]*(?:>[ \t]*)+````+[ \t]*$/ punctuation lead-space pop
+  /^[ \t]*>/ punctuation lead-space push quote_code
+
+mode quote_fence_tilde fallthrough
+  /^[ \t]*(?:>[ \t]*)+~~~+[ \t]*$/ punctuation lead-space pop
+  /^[ \t]*>/ punctuation lead-space push quote_code
+
+mode quote_code eol-pop
+  /.+/ text
+
+mode table_row eol-pop base inline
+  /\|/ punctuation
+
+mode heading_text kind heading eol-pop base inline
+  /(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])(?:(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])|_)*/ heading
+  /\\[!-\/:-@\[-`{-~]/ heading
+  /[ \t]+#+[ \t]*$/ punctuation lead-space
+
+fragment star_strong
+  /\*\*/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`*\\]|[ \t]\*\*|\*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`*\\]))*\*?(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\]))?\*?\*\*/ push strong_star
+
+fragment underscore_strong
+  /\b__/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`\\])*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\]))?_?__(?:[^A-Za-z0-9_\xC3-\xE1\xE3-\xEE]|\xE3\x80|$)/ push strong_underscore
+
+mode inline
+  /(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])(?:(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])|_)*/ text
+  /\\[!-\/:-@\[-`{-~]/ text
+  /<!--/ comment push html_comment
+  /`/ punctuation ahead /[^`]+(?:``+[^`]+)*`(?:[^`]|$)/ push code_1
+  /``/ punctuation ahead /[^`]+(?:(?:`|```+)[^`]+)*``(?:[^`]|$)/ push code_2
+  /```/ punctuation ahead /[^`]+(?:(?:``?|````+)[^`]+)*```(?:[^`]|$)/ push code_3
+  /`+/ text
+  /\*\*\*/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`*\\])*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\]))?\*\*\*/ push strong_emphasis_star
+  /\b___/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`\\])*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\]))?___(?:[^A-Za-z0-9_\xC3-\xE1\xE3-\xEE]|\xE3\x80|$)/ push strong_emphasis_underscore
+  @star_strong
+  @underscore_strong
+  /\*/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`*\\]|[ \t(]\*\*?|\*\*[^\s*][^*]*\*\*)*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`*\\(]|\*\*[^\s*][^*]*\*\*))?\*(?:[^*]|\*\*|$)/ push emphasis_star
+  /\b_/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`\\])*(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`_\\]))?(?:__)?_(?:[^A-Za-z0-9_\xC3-\xE1\xE3-\xEE]|\xE3\x80|$)/ push emphasis_underscore
+  /~~/ punctuation ahead /(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`~\\])(?:(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^`~\\]|~[^`~\\])*~?(?:\\.|`[^`]+`|``[^`]+(?:`[^`]+)*``|[^\s`~\\]))?~~/ push strikethrough
+  /\]\(/ punctuation ahead /[ \t]*(?:<[^<>]*>|(?:\\.|[^\s()<\\]|\((?:\\.|[^\s()\\])*\))*)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^()]*\)))?[ \t]*\)/ push link_target
+  /!?\[/ punctuation
+  /\]/ punctuation
+  /<[A-Za-z][A-Za-z0-9+.\-]+:[^\s<>]*>/ link
+  /<[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~\-]+@[A-Za-z0-9.\-]+>/ link
+
+mode html_comment kind comment
+  /-->/ comment pop
+
+mode code_1 kind stringVerbatim eol-pop
+  /`/ punctuation pop
+  /``+/ stringVerbatim
+  /[^`]+/ stringVerbatim
+
+mode code_2 kind stringVerbatim eol-pop
+  /``/ punctuation pop
+  /`|```+/ stringVerbatim
+  /[^`]+/ stringVerbatim
+
+mode code_3 kind stringVerbatim eol-pop
+  /```/ punctuation pop
+  /``?|````+/ stringVerbatim
+  /[^`]+/ stringVerbatim
+
+fragment strong_text
+  /(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+(?:_+(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+)*/ strong
+  /\\[!-\/:-@\[-`{-~]/ strong
+
+fragment emphasis_text
+  /(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+(?:_+(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+)*/ emphasis
+  /\\[!-\/:-@\[-`{-~]/ emphasis
+
+mode strong_star kind strong eol-pop base inline
+  @strong_text
+  /\*\*/ punctuation pop
+  /[ \t]+\*\*/ strong
+
+mode strong_underscore kind strong eol-pop base inline
+  @strong_text
+  /__/ punctuation pop
+  /[ \t]+__/ strong
+
+mode strong_emphasis_star kind strong eol-pop base inline
+  @strong_text
+  /\*\*\*/ punctuation pop
+
+mode strong_emphasis_underscore kind strong eol-pop base inline
+  @strong_text
+  /___/ punctuation pop
+
+mode emphasis_star kind emphasis eol-pop base inline
+  @emphasis_text
+  @star_strong
+  /\*/ punctuation pop
+  /\*\*[^\s*]/ emphasis ahead 1
+  /(?:[ \t]+|\()\*[^*]/ emphasis ahead 1
+  /[ \t]+\*\*[ \t]/ emphasis ahead 1
+
+mode emphasis_underscore kind emphasis eol-pop base inline
+  @emphasis_text
+  @underscore_strong
+  /_/ punctuation pop
+  /[ \t]+_[^_]/ emphasis ahead 1
+
+mode strikethrough eol-pop base inline
+  /(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+(?:_+(?:[A-Za-z0-9]|[\xC3-\xE1\xE4-\xEE][\x80-\xBF]+|\xE3[\x81-\xBF][\x80-\xBF])+)*/ text
+  /~~/ punctuation pop
+
+mode link_target kind link eol-pop
+  /<[^<>]*>/ link
+  /[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^()]*\))/ string lead-space
+  /(?:\\.|[^\s()<\\])+/ link
+  /\(/ link open
+  /\)/ punctuation close
+
+mode reference_id eol-pop
+  /[^\]]+/ text
+  /\]:/ punctuation switch reference_target
+
+mode reference_target eol-pop base link_target
+  /[()]/ link
