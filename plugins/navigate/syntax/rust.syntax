@@ -5,7 +5,7 @@
 # - Comments: comment (italic ochre), comment.documentation (italic gray)
 # - Strings & chars: string, escape (green)
 # - Pure syntax, attributes, use prefixes, type annotations, lifetimes: insignificant
-# - Regular code, values, return types, numbers: text / number (regular)
+# - Regular code, values, function calls, return types, numbers: text / function / number (regular)
 
 language rust
 name Rust
@@ -66,8 +66,8 @@ mode expr_base base ws_comments
   /0(?:[xX][0-9a-fA-F_]+|[oO][0-7_]+|[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?/ number
   /[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/ number
   /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*!/ macro ahead /(?:$|[^=])/
-  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
-  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /(?:r#)?_*[a-z\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else function ahead /(?:\(|::<)/
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
   /::</ punctuation push type_angle
   /=>|->|\.\.=|\.\.|::|==|!=|<=|>=|&&|\|\||<<=|>>=|<<|>>|\+=|-=|\*=|\/=|%=|&=|\|=|\^=/ operator
   /\?/ controlKeyword
@@ -173,8 +173,7 @@ mode enum_discriminant fallthrough base ws_comments
   /0(?:[xX][0-9a-fA-F_]+|[oO][0-7_]+|[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?/ number
   /[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/ number
   /\bas\b/ keyword push as_type
-  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
-  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
   /::</ punctuation push type_angle
   /=>|->|\.\.=|\.\.|::|==|!=|<=|>=|&&|\|\||<<|>>|[+\-*\/%=!<>&|^~]/ operator
   /[.]/ punctuation
@@ -219,8 +218,7 @@ mode binding_head fallthrough base ws_comments
   /:/ punctuation ahead /(?:$|[^:])/ switch type_expr
   /[()\[\],]/ punctuation
   /[&*@]/ operator
-  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
-  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
 
 mode closure_params eol-pop base expr_base
   /#!?\[/ decorator push attr_mode

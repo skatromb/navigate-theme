@@ -49,6 +49,9 @@ class Struct[GenType: Trait]:
     async def collect(self, source: AsyncIterator[int]) -> list[int]:
         return [number async for number in source if number > 0]
 
+    def indexed(self) -> list[int]:
+        return [number for (_, number) in enumerate(self.vec_field)]
+
 
 def pub_fn(path: str, kind: Kind) -> TypeAlias:
     try:

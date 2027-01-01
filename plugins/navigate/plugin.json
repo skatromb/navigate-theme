@@ -4,7 +4,7 @@
   "type": "declarative",
   "id": "skatromb.navigate-theme",
   "name": "Navigate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "winc": ">=0.4.408",
   "description": "Color theme that helps you navigate through the code",
   "license": "MIT",

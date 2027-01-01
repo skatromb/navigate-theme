@@ -5,7 +5,7 @@
 # - Comments: comment (italic ochre), comment.documentation (italic gray)
 # - Strings: string, escape (green), with interpolation & format placeholders gray
 # - Pure syntax, decorators, from-import prefixes, type annotations: insignificant
-# - Regular code, values, expressions, return types, numbers: text / number (regular)
+# - Regular code, values, expressions, function calls, return types, numbers: text / function / number (regular)
 
 language python
 name Python
@@ -84,8 +84,9 @@ mode expr_base base ws_comments
   /[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?[jJ]?/ number
   /\basync[ \t]+for\b/ controlKeyword push for_target
   /\byield[ \t]+from\b/ controlKeyword
-  /\bfor\b/ controlKeyword push for_target
+  /\bfor\b/ controlKeyword ahead /\(?/ push for_target
   /\blambda\b/ keyword push lambda_params
+  /_*[a-z\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else function ahead /\(/
   /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
   /[(\[{]/ punctuation push expr_group
   /\.\.\./ text
