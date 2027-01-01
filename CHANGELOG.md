@@ -2,6 +2,10 @@
 
 All notable changes to Navigate are documented in this file.
 
+## Unreleased
+
+- Color leaf `self` in Rust `use` statements as regular text
+
 ## 0.14.2
 
 - Color Rust `macro_rules!` names as regular bold headers

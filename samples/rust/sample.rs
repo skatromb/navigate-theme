@@ -1,4 +1,5 @@
-use std::collections::HashMap as Alias;
+use std::collections::{self, HashMap as Alias};
+use self::Trait as _;
 pub type TypeAlias = Alias<String, bool>;
 
 const CONSTANT: u32 = 30;

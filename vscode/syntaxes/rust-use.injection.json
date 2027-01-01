@@ -1,0 +1,10 @@
+{
+  "scopeName": "navigate.injection.rust-use",
+  "injectionSelector": "L:meta.use.rust -comment -string",
+  "patterns": [
+    {
+      "match": "\\b(self)(?=\\s*::)",
+      "captures": { "1": { "name": "entity.name.namespace.rust" } }
+    }
+  ]
+}
