@@ -1,0 +1,304 @@
+# Navigate theme grammar for Rust.
+# Maps Rust constructs to Navigate roles (see DESIGN.md):
+# - Declarations: function.declaration, heading (bold header)
+# - Control flow & macros: controlKeyword, macro (important)
+# - Comments: comment (italic ochre), comment.documentation (italic gray)
+# - Strings & chars: string, escape (green)
+# - Pure syntax, attributes, use prefixes, type annotations, lifetimes: insignificant
+# - Regular code, values, return types, numbers: text / number (regular)
+
+language rust
+name Rust
+extensions rs
+comment line //
+comment block /* */ nested
+indent-after "{(["
+string-prefixes b r br c cr
+
+keywords controlKeyword
+  await break continue else for if in loop match return try unsafe while yield
+
+keywords keyword
+  as async become box const crate do dyn enum extern final fn
+  impl let macro mod move mut override priv pub ref static struct super
+  trait type typeof use where
+
+mode main base expr_base
+  /#!?\[/ decorator push attr_mode
+  /\bmacro_rules!/ macro ahead /(?:$|[^=])/ push after_macro_rules
+  /\bpub\b/ keyword ahead /\s*\(\s*in\b/ push pub_vis
+  /\buse\b/ keyword ahead /\s*</
+  /\buse\b/ keyword push use_stmt
+  /\bfn\b/ keyword push after_fn
+  /\b(?:struct|enum)\b/ keyword push after_struct_kw
+  /\bunion\b/ keyword ahead /\s+(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*\s*(?:[{<]|where\b|$)/ push after_struct_kw
+  /\bdefault\b/ keyword ahead /\s+(?:(?:unsafe|const|async)\s+)*(?:impl|fn|type|const)\b/
+  /\b(?:trait|type)\b/ keyword push after_trait_type_kw
+  /\bmod\b/ keyword push after_mod_kw
+  /\bimpl\b/ keyword push impl_header
+  /\b(?:let|const|static)\b/ keyword push binding_head
+  /\bas\b/ keyword push as_type
+  /\bwhere\b/ keyword push where_clause
+  /\b(?:break|continue)\b/ controlKeyword push after_break
+  /\|\|/ operator
+  /\|=/ operator
+  /\|/ operator if-not-value ahead /[^|=]*\|/ push closure_params
+
+fragment comments
+  /\/\/\/(?:[^\/].*)?$/ comment.documentation
+  /\/\/!.*$/ comment.documentation
+  /\/\/.*$/ comment
+  /\/\*\*\// comment
+  /\/\*\*/ comment.documentation ahead /(?:$|[^*\/])/ push doc_block_comment
+  /\/\*!/ comment.documentation push doc_block_comment
+  /\/\*/ comment push block_comment
+
+mode ws_comments
+  @comments
+  /[ \t]+/ skip
+
+mode expr_base base ws_comments
+  @comments
+  /[bc]?r#*"/ string push raw_string delim "bcr\"" "\"$"
+  /[bc]?"/ string push string
+  /b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\x80-\xFF]|[\xC2-\xF4][\x80-\xBF]{1,3})'/ string
+  /'[A-Za-z_][A-Za-z0-9_]*/ type
+  /0(?:[xX][0-9a-fA-F_]+|[oO][0-7_]+|[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?/ number
+  /[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/ number
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*!/ macro ahead /(?:$|[^=])/
+  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /::</ punctuation push type_angle
+  /=>|->|\.\.=|\.\.|::|==|!=|<=|>=|&&|\|\||<<=|>>=|<<|>>|\+=|-=|\*=|\/=|%=|&=|\|=|\^=/ operator
+  /\?/ controlKeyword
+  /[+\-*\/%=!<>&|^~@$]/ operator
+  /[()\[\]{},;:.#]/ punctuation
+
+mode block_comment kind comment
+  /\/\*/ comment open
+  /\*\// comment close
+
+mode doc_block_comment kind comment.documentation
+  /\/\*/ comment.documentation open
+  /\*\// comment.documentation close
+
+mode string kind string
+  /\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)/ escape
+  /\{\{|\}\}/ string
+  /\{/ interpolation ahead /[^"{}]*\}/ push string_interp
+  /"/ string pop
+
+mode string_interp kind string
+  /\}/ interpolation pop
+
+mode raw_string kind string until-delim
+
+mode attr_mode kind decorator base ws_comments
+  /[bc]?r#*"/ decorator push attr_raw_string delim "bcr\"" "\"$"
+  /[bc]?"/ decorator push attr_string
+  /b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\x80-\xFF]|[\xC2-\xF4][\x80-\xBF]{1,3})'/ decorator
+  /\[/ decorator open
+  /\]/ decorator close
+
+mode attr_string kind decorator
+  /\\./ decorator
+  /"/ decorator pop
+
+mode attr_raw_string kind decorator until-delim
+
+mode pub_vis fallthrough base ws_comments
+  /\(/ punctuation
+  /\bin\b/ keyword pop
+
+mode use_stmt base ws_comments
+  /[;)\]]/ punctuation pop
+  /::/ punctuation
+  /[{},]/ punctuation
+  /\*/ operator
+  /\bas\b/ keyword
+  /\b(?:self|super|crate)\b/ namespace
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ namespace ahead /\s*::/
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode after_macro_rules fallthrough base ws_comments
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading pop
+
+mode after_break fallthrough base ws_comments
+  /'[A-Za-z_][A-Za-z0-9_]*/ controlKeyword pop ahead /(?:$|[^'])/
+
+mode after_fn fallthrough base ws_comments
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ function.declaration switch fn_sig
+
+mode fn_sig base expr_base
+  /#!?\[/ decorator push attr_mode
+  /[{};)\]]/ punctuation pop
+  /</ punctuation push type_angle
+  /\(/ punctuation push fn_params
+  /\bwhere\b/ keyword switch where_clause
+
+mode fn_params base expr_base
+  /#!?\[/ decorator push attr_mode
+  /\(/ punctuation open
+  /\)/ punctuation close
+  /\{/ punctuation push pattern_brace
+  /:/ punctuation ahead /(?:$|[^:])/ push type_expr
+
+mode pattern_brace base expr_base
+  /\{/ punctuation open
+  /\}/ punctuation close
+
+mode after_struct_kw fallthrough base ws_comments
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch struct_header
+
+mode struct_header base ws_comments
+  /[;})\]]/ punctuation pop
+  /\{/ punctuation switch struct_body
+  /</ punctuation push type_angle
+  /\(/ punctuation push tuple_fields
+  /\bwhere\b/ keyword push where_clause
+
+mode struct_body base expr_base
+  /#!?\[/ decorator push attr_mode
+  /\{/ punctuation open
+  /\}/ punctuation close
+  /\(/ punctuation push tuple_fields
+  /:/ punctuation ahead /(?:$|[^:])/ push type_expr
+  /=/ operator push enum_discriminant
+
+mode enum_discriminant fallthrough base ws_comments
+  @comments
+  /\(/ punctuation push enum_paren
+  /[bc]?r#*"/ string push raw_string delim "bcr\"" "\"$"
+  /[bc]?"/ string push string
+  /b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\x80-\xFF]|[\xC2-\xF4][\x80-\xBF]{1,3})'/ string
+  /0(?:[xX][0-9a-fA-F_]+|[oO][0-7_]+|[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?/ number
+  /[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/ number
+  /\bas\b/ keyword push as_type
+  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /::</ punctuation push type_angle
+  /=>|->|\.\.=|\.\.|::|==|!=|<=|>=|&&|\|\||<<|>>|[+\-*\/%=!<>&|^~]/ operator
+  /[.]/ punctuation
+
+mode enum_paren base expr_base
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode after_trait_type_kw fallthrough base ws_comments
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch trait_type_header
+
+mode trait_type_header base expr_base
+  /[{};)\]]/ punctuation pop
+  /</ punctuation push type_angle
+  /:/ punctuation ahead /(?:$|[^:])/ push type_expr
+  /\bwhere\b/ keyword push where_clause
+
+mode after_mod_kw fallthrough base ws_comments
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading pop
+
+mode impl_header base ws_comments
+  /[{};)\]]/ punctuation pop
+  /\bwhere\b/ keyword switch where_clause
+  /</ punctuation push type_angle
+  /\(/ punctuation push type_paren
+  /[bc]?"/ type push type_string
+  /'[A-Za-z_][A-Za-z0-9_]*/ type
+  /\b(?:const|default|dyn|extern|fn|for|mut|ref|unsafe)\b/ keyword
+  /::/ punctuation
+  /->/ operator
+  /[\[\]&*!+,.]/ operator
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text ahead /\s*::/
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading
+
+mode binding_head fallthrough base ws_comments
+  /\b(?:mut|ref)\b/ keyword
+  /\bfn\b/ keyword switch after_fn
+  /\bunsafe\b/ controlKeyword pop
+  /\b(?:async|extern)\b/ keyword pop
+  /\{/ punctuation push pattern_brace
+  /::/ punctuation
+  /:/ punctuation ahead /(?:$|[^:])/ switch type_expr
+  /[()\[\],]/ punctuation
+  /[&*@]/ operator
+  /r#[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
+
+mode closure_params eol-pop base expr_base
+  /#!?\[/ decorator push attr_mode
+  /\|/ operator pop
+  /\{/ punctuation push pattern_brace
+  /:/ punctuation ahead /(?:$|[^:])/ push type_expr
+
+mode as_type fallthrough base ws_comments
+  /\b(?:as|const|crate|dyn|extern|fn|for|impl|mut|super|unsafe)\b/ keyword
+  /::</ punctuation switch type_angle
+  /::/ punctuation
+  /->|&/ operator
+  /!/ operator pop
+  /\*/ operator ahead /\s*(?:const|mut)\b/
+  /\[/ punctuation switch type_bracket
+  /\(/ punctuation push type_paren
+  /'[A-Za-z_][A-Za-z0-9_]*/ type
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type ahead /\s*::/
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type ahead /<[^<=]/ switch maybe_angle
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type pop
+
+mode maybe_angle fallthrough
+  /</ punctuation switch type_angle
+
+mode type_expr_atoms base ws_comments
+  /[bc]?r#*"/ type push type_raw_string delim "bcr\"" "\"$"
+  /[bc]?"/ type push type_string
+  /b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\x80-\xFF]|[\xC2-\xF4][\x80-\xBF]{1,3})'/ type
+  /'[A-Za-z_][A-Za-z0-9_]*/ type
+  /\b(?:const|crate|dyn|extern|fn|for|impl|mut|pub|ref|super|unsafe|use)\b/ keyword
+  /0(?:[xX][0-9a-fA-F_]+|[oO][0-7_]+|[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?/ type
+  /[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?/ type
+  /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type
+  /!\[[^\]\n]*\]/ type
+  /</ punctuation push type_angle
+  /\(/ punctuation push type_paren
+  /\[/ punctuation push type_bracket
+  /->|\.\.|::|<<|<=|\+|-|\*|&|!|\?/ operator
+  /[.]/ punctuation
+
+mode type_expr fallthrough base type_expr_atoms
+  /\bwhere\b/ keyword switch where_clause
+  /->/ operator
+
+mode where_clause fallthrough base type_expr_atoms
+  /=/ operator
+  /[:,]/ punctuation
+
+mode type_base kind type base type_expr_atoms
+  /\{/ punctuation push type_brace
+  /=/ operator
+  /[,;:]/ punctuation
+
+mode tuple_fields kind type base type_base
+  /#!?\[/ decorator push attr_mode
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode type_angle kind type base type_base
+  /</ punctuation open
+  />/ punctuation close
+  /[;}]/ punctuation pop
+
+mode type_paren kind type base type_base
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode type_bracket kind type base type_base
+  /\[/ punctuation open
+  /\]/ punctuation close
+
+mode type_brace kind type base type_base
+  /\{/ punctuation open
+  /\}/ punctuation close
+
+mode type_string kind type
+  /\\./ type
+  /"/ type pop
+
+mode type_raw_string kind type until-delim

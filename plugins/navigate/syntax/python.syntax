@@ -1,0 +1,362 @@
+# Navigate theme grammar for Python.
+# Maps Python constructs to Navigate roles (see DESIGN.md):
+# - Declarations: function.declaration, heading (bold header)
+# - Control flow: controlKeyword (important)
+# - Comments: comment (italic ochre), comment.documentation (italic gray)
+# - Strings: string, escape (green), with interpolation & format placeholders gray
+# - Pure syntax, decorators, from-import prefixes, type annotations: insignificant
+# - Regular code, values, expressions, return types, numbers: text / number (regular)
+
+language python
+name Python
+extensions py pyi pyw bzl star
+files SConstruct SConscript BUILD BUILD.bazel WORKSPACE WORKSPACE.bazel MODULE.bazel BUCK
+interpreters python pypy
+comment line "#"
+indent-after ":([{"
+editor single-quotes triple-quotes
+string-prefixes f b u r t rb br fr rf tr rt
+first-line docstring_slot
+
+keywords controlKeyword
+  assert await break continue elif else except finally for if raise return try while yield
+
+keywords keyword
+  and as async class def del from global import in is lambda nonlocal not or pass with
+
+mode main base expr_base
+  /^[ \t]*@/ decorator lead-space push decorator_mode
+  /^[ \t]*lazy\b/ keyword lead-space ahead /[ \t]+(?:from|import)\b/
+  /\btype\b/ keyword ahead /[ \t]+[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*[ \t]*(?:\[|=(?:$|[^=]))/ push after_type
+  /^[ \t]*(?:match|case)\b/ controlKeyword lead-space ahead /(?:[ \t]+(?:[A-Za-z0-9_\x80-\xFF(\[{"'~]|\.[0-9]|[+\-*][^=])|\([^#]*:)/ push stmt_header
+  /^[ \t]*async[ \t]+for\b/ controlKeyword lead-space push for_header
+  /^[ \t]*for\b/ controlKeyword lead-space push for_header
+  /^[ \t]*(?:if|else)\b/ controlKeyword lead-space push stmt_header
+  /\b(?:elif|while|try|except|finally)\b/ controlKeyword push stmt_header
+  /\bwith\b/ keyword push stmt_header
+  /\bdef\b/ keyword push after_def
+  /\bclass\b/ keyword push after_class
+  /\bfrom\b/ keyword push from_import
+  /\braise\b/ controlKeyword push raise_stmt
+  /:=/ operator
+  /:/ punctuation ahead /[ \t]*[^\s=#]/ push type_expr
+
+mode docstring_slot fallthrough
+  /[ \t]*#.*$/ comment lead-space
+  /^[ \t]+$/ skip
+  /[ \t]*[rRuU]?"""/ comment.documentation lead-space switch doc_dq3
+  /[ \t]*[rRuU]?'''/ comment.documentation lead-space switch doc_sq3
+  /[ \t]*[rRuU]?(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/ comment.documentation lead-space ahead /[ \t]*(?:#.*)?$/ pop
+
+mode doc_dq3 kind comment.documentation
+  /\\./ comment.documentation
+  /"""/ comment.documentation pop
+
+mode doc_sq3 kind comment.documentation
+  /\\./ comment.documentation
+  /'''/ comment.documentation pop
+
+mode ws_comments
+  /#.*$/ comment
+  /[ \t]+/ skip
+
+mode expr_base base ws_comments
+  /[fFtT][rR]?"""|[rR][fFtT]"""/ string push fstr_dq3
+  /[fFtT][rR]?'''|[rR][fFtT]'''/ string push fstr_sq3
+  /[fFtT][rR]?"|[rR][fFtT]"/ string push fstr_dq
+  /[fFtT][rR]?'|[rR][fFtT]'/ string push fstr_sq
+  /[rR][bB]?"""|[bB][rR]"""/ string push rstr_dq3
+  /[rR][bB]?'''|[bB][rR]'''/ string push rstr_sq3
+  /[rR][bB]?"(?:\\.|[^"\\])*"|[bB][rR]"(?:\\.|[^"\\])*"/ string
+  /[rR][bB]?'(?:\\.|[^'\\])*'|[bB][rR]'(?:\\.|[^'\\])*'/ string
+  /[bB]"""/ string push bstr_dq3
+  /[bB]'''/ string push bstr_sq3
+  /[bB]"/ string push bstr_dq
+  /[bB]'/ string push bstr_sq
+  /[uU]?"""/ string push str_dq3
+  /[uU]?'''/ string push str_sq3
+  /[uU]?"/ string push str_dq
+  /[uU]?'/ string push str_sq
+  /0[xX](?:_?[0-9a-fA-F])+/ number
+  /0[oO](?:_?[0-7])+/ number
+  /0[bB](?:_?[01])+/ number
+  /(?:[0-9](?:_?[0-9])*\.(?:[0-9](?:_?[0-9])*)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?[jJ]?/ number
+  /[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?[jJ]?/ number
+  /\basync[ \t]+for\b/ controlKeyword push for_target
+  /\byield[ \t]+from\b/ controlKeyword
+  /\bfor\b/ controlKeyword push for_target
+  /\blambda\b/ keyword push lambda_params
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ word else text
+  /[(\[{]/ punctuation push expr_group
+  /\.\.\./ text
+  /->|:=|\*\*=?|\/\/=?|<<=?|>>=?|==|!=|<=|>=|[+\-*\/%@&|^]=/ operator
+  /[+\-*\/%@&|^~<>!=\\]/ operator
+  /[()\[\]{},;:.]/ punctuation
+
+mode expr_group base expr_base
+  /[(\[{]/ punctuation open
+  /[)\]}]/ punctuation close
+
+mode stmt_header eol-pop base expr_base
+  /\\$/ operator next-line push stmt_header
+  /:=/ operator
+  /:/ punctuation pop
+
+mode for_header eol-pop base expr_base
+  /\\$/ operator next-line push for_header
+  /\bin\b/ controlKeyword switch stmt_header
+  /:/ punctuation pop
+
+mode for_target base expr_base
+  /\bin\b/ controlKeyword pop
+
+mode raise_stmt eol-pop base expr_base
+  /\\$/ operator next-line push raise_stmt
+  /\bfrom\b/ controlKeyword pop
+
+mode from_import eol-pop base ws_comments
+  /\\$/ operator next-line push from_import
+  /\bimport\b/ keyword pop
+  /\.+/ punctuation
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ namespace
+
+mode lambda_params base expr_base
+  /:=/ operator
+  /:/ punctuation pop
+
+mode after_def fallthrough eol-pop base ws_comments
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ function.declaration switch def_header
+
+mode def_header eol-pop base expr_base
+  /\\$/ operator next-line push def_header
+  /\[/ punctuation push type_group
+  /\(/ punctuation push fn_params
+  /->/ operator switch return_type
+  /:/ punctuation switch docstring_slot
+
+mode fn_params base expr_base
+  /\(/ punctuation push expr_group
+  /\)/ punctuation pop
+  /:=/ operator
+  /:/ punctuation push param_type
+
+mode return_type_base base expr_base
+  /\[/ punctuation push type_group
+  /\(/ punctuation push return_paren
+
+mode return_paren base return_type_base
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode return_type eol-pop base return_type_base
+  /\\$/ operator next-line push return_type
+  /:=/ operator
+  /:/ punctuation switch docstring_slot
+
+mode after_class fallthrough eol-pop base ws_comments
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch class_header
+
+mode class_header eol-pop base expr_base
+  /\\$/ operator next-line push class_header
+  /\[/ punctuation push type_group
+  /\(/ punctuation push expr_group
+  /:/ punctuation switch docstring_slot
+
+mode after_type fallthrough eol-pop base ws_comments
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ heading switch type_alias_header
+
+mode type_alias_header eol-pop base ws_comments
+  /\\$/ operator next-line push type_alias_header
+  /\[/ punctuation push type_group
+  /=/ operator switch type_alias_rhs
+
+mode type_alias_rhs eol-pop base return_type_base
+  /\\$/ operator next-line push type_alias_rhs
+
+mode type_expr_atoms base ws_comments
+  /[fFtT][rR]?"""|[rR][fFtT]"""/ type push gray_fstr_dq3
+  /[fFtT][rR]?'''|[rR][fFtT]'''/ type push gray_fstr_sq3
+  /[fFtT][rR]?"|[rR][fFtT]"/ type push gray_fstr_dq
+  /[fFtT][rR]?'|[rR][fFtT]'/ type push gray_fstr_sq
+  /[a-zA-Z]{0,2}"""/ type push gray_dq3
+  /[a-zA-Z]{0,2}'''/ type push gray_sq3
+  /[a-zA-Z]{0,2}"/ type push gray_dq
+  /[a-zA-Z]{0,2}'/ type push gray_sq
+  /[0-9][0-9_]*(?:\.[0-9_]*)?/ type
+  /[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ type
+  /[(\[{]/ punctuation push type_group
+  /\.\.\.|\*\*|\*|\||~|\./ operator
+
+mode type_expr fallthrough eol-pop base type_expr_atoms
+  /\b(?:assert|break|continue|raise|return|yield)\b/ controlKeyword pop
+  /\b(?:del|pass)\b/ keyword pop
+
+mode param_type fallthrough base type_expr_atoms
+
+mode type_group kind type base type_expr_atoms
+  /[(\[{]/ punctuation open
+  /[)\]}]/ punctuation close
+  /[,:=]/ punctuation
+
+mode decorator_base kind decorator base ws_comments
+  /[fFtT][rR]?"""|[rR][fFtT]"""/ decorator push gray_fstr_dq3
+  /[fFtT][rR]?'''|[rR][fFtT]'''/ decorator push gray_fstr_sq3
+  /[fFtT][rR]?"|[rR][fFtT]"/ decorator push gray_fstr_dq
+  /[fFtT][rR]?'|[rR][fFtT]'/ decorator push gray_fstr_sq
+  /[a-zA-Z]{0,2}"""/ decorator push gray_dq3
+  /[a-zA-Z]{0,2}'''/ decorator push gray_sq3
+  /[a-zA-Z]{0,2}"/ decorator push gray_dq
+  /[a-zA-Z]{0,2}'/ decorator push gray_sq
+  /[(\[{]/ decorator push decorator_group
+
+mode decorator_mode kind decorator eol-pop base decorator_base
+  /\\$/ decorator next-line push decorator_mode
+
+mode decorator_group kind decorator base decorator_base
+  /[(\[{]/ decorator open
+  /[)\]}]/ decorator close
+
+mode gray_dq kind type eol-pop
+  /\\$/ type next-line push gray_dq
+  /\\./ type
+  /"/ type pop
+
+mode gray_sq kind type eol-pop
+  /\\$/ type next-line push gray_sq
+  /\\./ type
+  /'/ type pop
+
+mode gray_dq3 kind type
+  /\\./ type
+  /"""/ type pop
+
+mode gray_sq3 kind type
+  /\\./ type
+  /'''/ type pop
+
+fragment gray_fstr
+  /\\N\{[^}"'\n]*\}/ type
+  /\\[^\{\}]/ type
+  /\{\{|\}\}/ type
+  /\{/ type push decorator_group
+
+mode gray_fstr_dq kind type eol-pop
+  @gray_fstr
+  /\\$/ type next-line push gray_fstr_dq
+  /"/ type pop
+
+mode gray_fstr_sq kind type eol-pop
+  @gray_fstr
+  /\\$/ type next-line push gray_fstr_sq
+  /'/ type pop
+
+mode gray_fstr_dq3 kind type
+  @gray_fstr
+  /"""/ type pop
+
+mode gray_fstr_sq3 kind type
+  @gray_fstr
+  /'''/ type pop
+
+mode rstr_dq3 kind string
+  /\\./ string
+  /"""/ string pop
+
+mode rstr_sq3 kind string
+  /\\./ string
+  /'''/ string pop
+
+fragment str_fmt
+  /\\N\{[^}"'\n]*\}/ escape
+  /\\./ escape
+  /\{\{|\}\}/ string
+  /\{(?:[A-Za-z_][A-Za-z0-9_]*|[0-9]+)?(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[^\]"']+\])*(?:![rsa])?(?::(?:[^{}"']|\{[A-Za-z0-9_.\[\]]*\})*)?\}/ interpolation
+  /%(?:\([A-Za-z_][A-Za-z0-9_]*\))?[#0\-+]?(?:[0-9]+|\*)?(?:\.(?:[0-9]+|\*))?[hlL]?[diouxXeEfFgGcrsa%]/ interpolation
+
+mode str_dq kind string eol-pop
+  @str_fmt
+  /\\$/ escape next-line push str_dq
+  /"/ string pop
+
+mode str_sq kind string eol-pop
+  @str_fmt
+  /\\$/ escape next-line push str_sq
+  /'/ string pop
+
+mode str_dq3 kind string
+  @str_fmt
+  /"""/ string pop
+
+mode str_sq3 kind string
+  @str_fmt
+  /'''/ string pop
+
+fragment bstr_fmt
+  /\\./ escape
+  /%(?:\([A-Za-z_][A-Za-z0-9_]*\))?[#0\-+]?(?:[0-9]+|\*)?(?:\.(?:[0-9]+|\*))?[hlL]?[diouxXeEfFgGcrsa%]/ interpolation
+
+mode bstr_dq kind string eol-pop
+  @bstr_fmt
+  /\\$/ escape next-line push bstr_dq
+  /"/ string pop
+
+mode bstr_sq kind string eol-pop
+  @bstr_fmt
+  /\\$/ escape next-line push bstr_sq
+  /'/ string pop
+
+mode bstr_dq3 kind string
+  @bstr_fmt
+  /"""/ string pop
+
+mode bstr_sq3 kind string
+  @bstr_fmt
+  /'''/ string pop
+
+fragment fstr_line
+  /\\N\{[^}"'\n]*\}/ escape
+  /\\[^\{\}]/ escape
+  /\{\{|\}\}/ string
+  /\{/ interpolation push fstr_expr_line
+
+fragment fstr_multi
+  /\\N\{[^}"'\n]*\}/ escape
+  /\\[^\{\}]/ escape
+  /\{\{|\}\}/ string
+  /\{/ interpolation push fstr_expr
+
+mode fstr_dq kind string eol-pop
+  @fstr_line
+  /\\$/ escape next-line push fstr_dq
+  /"/ string pop
+
+mode fstr_sq kind string eol-pop
+  @fstr_line
+  /\\$/ escape next-line push fstr_sq
+  /'/ string pop
+
+mode fstr_dq3 kind string
+  @fstr_multi
+  /"""/ string pop
+
+mode fstr_sq3 kind string
+  @fstr_multi
+  /'''/ string pop
+
+mode fstr_expr_line eol-pop base expr_base
+  /![rsa]\b/ interpolation
+  /:/ interpolation switch fstr_fmt_line
+  /\}/ interpolation pop
+
+mode fstr_fmt_line kind interpolation eol-pop
+  /\{/ interpolation push fstr_expr_line
+  /\}/ interpolation pop
+
+mode fstr_expr base expr_base
+  /![rsa]\b/ interpolation
+  /:/ interpolation switch fstr_fmt
+  /\}/ interpolation pop
+
+mode fstr_fmt kind interpolation
+  /\{/ interpolation push fstr_expr
+  /\}/ interpolation pop
