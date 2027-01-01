@@ -29,6 +29,8 @@ select
     paid_orders.order_date,
     customers.country,
     customers.channel,
+    'daily
+revenue' as report_name,
     count(distinct paid_orders.customer_id) as buyers,
     sum(paid_orders.amount) as revenue,
     avg(sum(paid_orders.amount)) over (

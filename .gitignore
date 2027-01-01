@@ -1,4 +1,5 @@
 zed/screenshots/
 samples/rust/target/
 *.vsix
+winc/navigate.zip
 node_modules/

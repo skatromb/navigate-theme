@@ -1,0 +1,28 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "skatromb.navigate-theme",
+  "name": "Navigate",
+  "version": "0.1.0",
+  "winc": ">=0.4.408",
+  "description": "Color theme that helps you navigate through the code",
+  "license": "MIT",
+  "categories": ["themes"],
+  "contributes": {
+    "themes": [
+      "themes/navigate-dark.json",
+      "themes/navigate-light.json"
+    ],
+    "languages": [
+      {
+        "id": "rust",
+        "grammar": "syntax/rust.syntax"
+      },
+      {
+        "id": "python",
+        "grammar": "syntax/python.syntax"
+      }
+    ]
+  }
+}

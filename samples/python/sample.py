@@ -82,5 +82,16 @@ def first[T](items: list[T]) -> T | None:
     return items[0] if items else None
 
 
+def format_report(name: str, count: int) -> str:
+    """Format a summary report.
+
+    Returns a multiline string.
+    """
+    header = """report
+------"""
+    return f"""{header}
+{name}: {count}"""
+
+
 def test_constant_is_positive():
     assert CONSTANT > 0

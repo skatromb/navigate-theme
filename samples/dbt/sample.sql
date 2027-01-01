@@ -47,6 +47,8 @@ orders as (
         safe_cast(json_value(payload, '$.coupon.percent') as float64) / 1e2 as discount,
         regexp_extract(order_note, r'gift card: (\d+)') as gift_card,
         starts_with(attachment, b'\x1f\x8b') as is_gzipped,
+        """daily
+sales""" as report_name,
         `limit` as credit_limit  # noqa: RF04
     from {{ source('shop', 'orders') }} tablesample system (10 percent)
     where status in ('{{ paid_statuses | join("', '") }}')
