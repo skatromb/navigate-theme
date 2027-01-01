@@ -21,6 +21,7 @@ const tokenColors = (c) => [
         'entity.name.module.rust',
         'meta.impl.rust > entity.name.type',
         'entity.name.function.definition.rust',
+        'meta.macro.rules.rust entity.name.function.macro.rust',
       ],
       python: ['entity.name.type.class.python', 'entity.name.type.alias.python', 'entity.name.function.python'],
       sql: ['meta.create.sql entity.name.function.sql', 'entity.name.type.cte.sql'],
@@ -30,11 +31,6 @@ const tokenColors = (c) => [
       dockerfile: ['entity.name.section.stage.dockerfile', 'entity.name.section.image.dockerfile', 'entity.name.section.image.dockerfile variable.other.dockerfile'],
     }),
     settings: { foreground: c.header, fontStyle: 'bold' },
-  },
-  {
-    name: 'Bold important: macro declaration names',
-    scope: ['meta.macro.rules.rust entity.name.function.macro.rust'],
-    settings: { foreground: c.important, fontStyle: 'bold' },
   },
   {
     name: 'Italic: comments',
