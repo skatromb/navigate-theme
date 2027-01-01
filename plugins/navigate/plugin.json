@@ -22,6 +22,38 @@
       {
         "id": "python",
         "grammar": "syntax/python.syntax"
+      },
+      {
+        "id": "sql",
+        "grammar": "syntax/sql.syntax"
+      },
+      {
+        "id": "jinja",
+        "grammar": "syntax/jinja.syntax"
+      },
+      {
+        "id": "shell",
+        "grammar": "syntax/shell.syntax"
+      },
+      {
+        "id": "json",
+        "grammar": "syntax/json.syntax"
+      },
+      {
+        "id": "yaml",
+        "grammar": "syntax/yaml.syntax"
+      },
+      {
+        "id": "toml",
+        "grammar": "syntax/toml.syntax"
+      },
+      {
+        "id": "markdown",
+        "grammar": "syntax/markdown.syntax"
+      },
+      {
+        "id": "dockerfile",
+        "grammar": "syntax/dockerfile.syntax"
       }
     ]
   }
