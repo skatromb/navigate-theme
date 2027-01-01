@@ -141,10 +141,13 @@ function semanticTokenColors(colors) {
     'comment.documentation': { foreground: colors.docComment, italic: true },
     punctuation: colors.insignificant,
     heading: { foreground: colors.header, bold: true },
-    'function.declaration:rust': { foreground: colors.header, bold: true },
-    'method.declaration:rust': { foreground: colors.header, bold: true },
-    'function.declaration:python': { foreground: colors.header, bold: true },
-    'method.declaration:python': { foreground: colors.header, bold: true },
+    emphasis: { foreground: colors.regular, italic: true },
+    strong: { foreground: colors.regular, bold: true },
+    link: colors.insignificant,
+    separator: colors.insignificant,
+    'stringVerbatim:markdown': colors.inlineCode,
+    'function.declaration': { foreground: colors.header, bold: true },
+    'method.declaration': { foreground: colors.header, bold: true },
   };
 }
 

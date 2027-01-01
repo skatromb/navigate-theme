@@ -101,19 +101,22 @@
       "foreground": "#292720",
       "bold": true
     },
-    "function.declaration:rust": {
+    "emphasis": {
+      "foreground": "#292720",
+      "italic": true
+    },
+    "strong": {
       "foreground": "#292720",
       "bold": true
     },
-    "method.declaration:rust": {
+    "link": "#747b86",
+    "separator": "#747b86",
+    "stringVerbatim:markdown": "#af5d31",
+    "function.declaration": {
       "foreground": "#292720",
       "bold": true
     },
-    "function.declaration:python": {
-      "foreground": "#292720",
-      "bold": true
-    },
-    "method.declaration:python": {
+    "method.declaration": {
       "foreground": "#292720",
       "bold": true
     }
