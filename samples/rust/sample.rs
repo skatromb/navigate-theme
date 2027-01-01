@@ -2,6 +2,12 @@ use std::collections::HashMap as Alias;
 pub type TypeAlias = Alias<String, bool>;
 
 const CONSTANT: u32 = 30;
+const BANNER: &str = "line one
+line two";
+const QUERY: &str = r#"
+select count(*)
+from events
+"#;
 
 /// Doc comment.
 #[derive(Debug, Clone)]

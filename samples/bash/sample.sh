@@ -52,4 +52,6 @@ select count(*) from \`${DATASET}.${table}\` where status = 'paid'
 SQL
 done
 
-echo "Done: ${#TABLES[@]} tables" && exit 0
+SUMMARY="Done: ${#TABLES[@]} tables
+dataset: ${DATASET}"
+echo "$SUMMARY" && exit 0
