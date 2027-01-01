@@ -27,3 +27,15 @@ dev: package install
 [working-directory('vscode')]
 render:
     npm run render
+
+# Build the Winc theme files.
+winc-build:
+    node winc/build.js
+
+# Validate the Winc plugin.
+winc-check: winc-build
+    winc plugin check plugins/navigate
+
+# Package the Winc plugin into winc/navigate.zip.
+winc-pack: winc-build
+    winc plugin pack plugins/navigate -o winc/navigate.zip
