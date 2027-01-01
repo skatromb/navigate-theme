@@ -49,6 +49,11 @@
         "injectTo": ["source.rust", "text.html.markdown"]
       },
       {
+        "scopeName": "navigate.injection.rust-use",
+        "path": "./syntaxes/rust-use.injection.json",
+        "injectTo": ["source.rust", "text.html.markdown"]
+      },
+      {
         "scopeName": "navigate.injection.python",
         "path": "./syntaxes/python.injection.json",
         "injectTo": ["source.python", "text.html.markdown"]
