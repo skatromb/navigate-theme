@@ -2,7 +2,7 @@
 
 All notable changes to Navigate are documented in this file.
 
-## Unreleased
+## 0.14.2
 
 - Color Rust `macro_rules!` names as regular bold headers
 
