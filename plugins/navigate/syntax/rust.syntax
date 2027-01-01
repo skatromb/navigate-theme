@@ -116,7 +116,6 @@ mode use_stmt base ws_comments
   /[{},]/ punctuation
   /\*/ operator
   /\bas\b/ keyword
-  /\b(?:self|super|crate)\b/ namespace
   /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ namespace ahead /\s*::/
   /(?:r#)?[A-Za-z_\x80-\xFF][A-Za-z0-9_\x80-\xFF]*/ text
 
