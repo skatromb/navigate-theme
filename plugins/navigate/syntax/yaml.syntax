@@ -1,0 +1,366 @@
+# Navigate theme grammar for YAML.
+# Maps YAML constructs to Navigate roles (see DESIGN.md):
+# - Strings: quoted, plain and block scalars (green), with ${{ }} delimiters gray
+# - Comments: comment (italic ochre)
+# - Pure syntax, markers, tags, anchor and alias sigils: insignificant
+# - Keys, anchor names, numbers, booleans, null: regular
+# - GitHub Actions `run:`: shell, with control flow as controlKeyword (important)
+#
+# Block scalars end on dedent. Winc has no indent tracking, so `line_N` remembers the indent
+# of the parent key, and `text_N` / `shell_N` keep only the lines indented deeper than N.
+# Odd indents round up. Block scalars under keys deeper than 16 are read as plain YAML.
+
+language yaml
+name YAML
+extensions yaml yml
+files yarn.lock .clang-format .clang-tidy .yamllint
+comment line "#"
+indent-after ":"
+indent-unit "  "
+editor single-quotes
+
+mode main base node_block
+  /^(?:---|\.\.\.)(?:[ \t]|$)/ punctuation
+  /^%[A-Za-z]+/ punctuation
+  /^ {1,2}/ skip push line_2
+  /^[\-:] / punctuation lead-space push line_2
+  /(?:^ {1,2}|^[\-:] )- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_2
+  /^ {1,2}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_0
+  /^ {3,4}/ skip push line_4
+  /^(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_4
+  /(?:^ {3,4}|^(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_4
+  /^ {3,4}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_2
+  /^ {5,6}/ skip push line_6
+  /^ {2}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_6
+  /(?:^ {5,6}|^ {2}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_6
+  /^ {5,6}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_4
+  /^ {7,8}/ skip push line_8
+  /^ {4}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_8
+  /(?:^ {7,8}|^ {4}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_8
+  /^ {7,8}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_6
+  /^ {9,10}/ skip push line_10
+  /^ {6}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_10
+  /(?:^ {9,10}|^ {6}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_10
+  /^ {9,10}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_8
+  /^ {11,12}/ skip push line_12
+  /^ {8}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_12
+  /(?:^ {11,12}|^ {8}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_12
+  /^ {11,12}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_10
+  /^ {13,14}/ skip push line_14
+  /^ {10}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_14
+  /(?:^ {13,14}|^ {10}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_14
+  /^ {13,14}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_12
+  /^ {15,16}/ skip push line_16
+  /^ {12}(?: {1,2}- |-  |- - |-   )/ punctuation lead-space push line_16
+  /(?:^ {15,16}|^ {12}(?: {1,2}- |-  |- - |-   ))- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation lead-space next-line push text_16
+  /^ {15,16}(?:[&!][^\s]* +)*[|>][+\-0-9]*[ \t]*$/ punctuation lead-space next-line push text_14
+  /^ {17,}/ skip push line_deep
+  /^ {15,}- / punctuation lead-space push line_deep
+  /^- +(?:[&!][^\s]* +)*[|>][+\-0-9]*/ punctuation next-line push text_0
+  /^ +(?:'[^']*|"[^"]*)$/ string lead-space
+  /run: [|>]/ property ahead 3 next-line push shell_0
+  /run: [^\s|>"'#&*!%@`{\[]/ property ahead 3 push sh_command
+  /[|>][+\-0-9]*/ punctuation next-line push text_0
+  /\|\|/ string push plain
+
+mode line_2 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_2
+  /[|>][+\-0-9]*/ punctuation next-line push text_2
+  /\|\|/ string push plain
+
+mode line_4 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_4
+  /[|>][+\-0-9]*/ punctuation next-line push text_4
+  /\|\|/ string push plain
+
+mode line_6 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_6
+  /[|>][+\-0-9]*/ punctuation next-line push text_6
+  /\|\|/ string push plain
+
+mode line_8 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_8
+  /[|>][+\-0-9]*/ punctuation next-line push text_8
+  /\|\|/ string push plain
+
+mode line_10 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_10
+  /[|>][+\-0-9]*/ punctuation next-line push text_10
+  /\|\|/ string push plain
+
+mode line_12 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_12
+  /[|>][+\-0-9]*/ punctuation next-line push text_12
+  /\|\|/ string push plain
+
+mode line_14 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_14
+  /[|>][+\-0-9]*/ punctuation next-line push text_14
+  /\|\|/ string push plain
+
+mode line_16 eol-pop base node_block
+  /run: [|>]/ property ahead 3 next-line push shell_16
+  /[|>][+\-0-9]*/ punctuation next-line push text_16
+  /\|\|/ string push plain
+
+mode line_deep eol-pop base node_block
+
+mode text_0 fallthrough
+  /^[ \t]+$/ skip
+  /^ {1}/ skip push text_line
+
+mode shell_0 fallthrough
+  /^[ \t]+$/ skip
+  /^ {1}/ skip push sh_command
+
+mode text_2 fallthrough
+  /^[ \t]+$/ skip
+  /^ {3}/ skip push text_line
+
+mode shell_2 fallthrough
+  /^[ \t]+$/ skip
+  /^ {3}/ skip push sh_command
+
+mode text_4 fallthrough
+  /^[ \t]+$/ skip
+  /^ {5}/ skip push text_line
+
+mode shell_4 fallthrough
+  /^[ \t]+$/ skip
+  /^ {5}/ skip push sh_command
+
+mode text_6 fallthrough
+  /^[ \t]+$/ skip
+  /^ {7}/ skip push text_line
+
+mode shell_6 fallthrough
+  /^[ \t]+$/ skip
+  /^ {7}/ skip push sh_command
+
+mode text_8 fallthrough
+  /^[ \t]+$/ skip
+  /^ {9}/ skip push text_line
+
+mode shell_8 fallthrough
+  /^[ \t]+$/ skip
+  /^ {9}/ skip push sh_command
+
+mode text_10 fallthrough
+  /^[ \t]+$/ skip
+  /^ {11}/ skip push text_line
+
+mode shell_10 fallthrough
+  /^[ \t]+$/ skip
+  /^ {11}/ skip push sh_command
+
+mode text_12 fallthrough
+  /^[ \t]+$/ skip
+  /^ {13}/ skip push text_line
+
+mode shell_12 fallthrough
+  /^[ \t]+$/ skip
+  /^ {13}/ skip push sh_command
+
+mode text_14 fallthrough
+  /^[ \t]+$/ skip
+  /^ {15}/ skip push text_line
+
+mode shell_14 fallthrough
+  /^[ \t]+$/ skip
+  /^ {15}/ skip push sh_command
+
+mode text_16 fallthrough
+  /^[ \t]+$/ skip
+  /^ {17}/ skip push text_line
+
+mode shell_16 fallthrough
+  /^[ \t]+$/ skip
+  /^ {17}/ skip push sh_command
+
+mode node
+  /[ \t]+/ skip
+  /#.*$/ comment
+  /"/ punctuation ahead /(?:[^"\\]|\\.)*"[ \t]*:/ push key_dq
+  /'/ punctuation ahead /(?:[^']|'')*'[ \t]*:/ push key_sq
+  /"/ string push str_dq
+  /'/ string push str_sq
+  /[&*]/ punctuation push anchor
+  /!(?:<[^>]*>|[^\s,\[\]{}]*)/ type
+  /[\[{]/ punctuation push flow
+
+fragment scalars
+  /null|Null|NULL|~|true|True|TRUE|false|False|FALSE/ constant
+  /[+\-]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+/ number
+  /[+\-]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+\-]?[0-9]+)?/ number
+  /[+\-]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)/ number
+
+mode node_block base node
+  @scalars
+  /run: [^\s|>"'#&*!%@`{\[]/ property ahead 3 switch sh_command
+  /(?:[^\s\-?:,\[\]{}#&*!|>'"%@`]|[\-?:][^\s])(?:[^\s:]|:+[^\s:]|[ \t]+(?:[^\s:#]|:+[^\s:]))*/ property ahead /[ \t]*:(?:[ \t]|$)/
+  /(?:[^\s\-?:,\[\]{}#&*!|>'"%@`$]|[\-?:][^\s$])(?:[^\s:$]|:+[^\s:$]|[ \t]+(?:[^\s:#$]|:+[^\s:$]))*/ string push plain
+  /\$|[`@%]|&&|![A-Za-z]+\(/ string push plain
+  /\$\{\{/ punctuation push expression_plain
+  /\?(?:[ \t]|$)/ punctuation push explicit_key
+  /[\-:](?:[ \t]|$)/ punctuation
+  /[|>][+\-0-9]*/ punctuation
+  /[,\]}]/ punctuation
+
+mode explicit_key eol-pop base node
+  /(?:[^\s\-?:,\[\]{}#&*!|>'"%@`]|[\-?:][^\s])(?:[^\s:]|:+[^\s:]|[ \t]+(?:[^\s:#]|:+[^\s:]))*/ property
+
+mode plain kind string eol-pop
+  /[ \t]+#.*$/ comment lead-space
+  /\$\{\{/ punctuation switch expression_plain
+  /[^\s$]+/ string
+
+mode expression_plain
+  /\}\}/ punctuation switch plain
+
+mode expression
+  /\}\}/ punctuation pop
+
+mode flow base node
+  @scalars
+  /(?:[^\s\-?:,\[\]{}#&*!|>'"%@`]|[\-?:][^\s,\[\]{}])(?:[^\s:,\[\]{}]|:+[^\s:,\[\]{}]|[ \t]+(?:[^\s:#,\[\]{}]|:+[^\s:,\[\]{}]))*/ property ahead /[ \t]*:(?:[\s,\[\]{}]|$)/
+  /(?:[^\s\-?:,\[\]{}#&*!|>'"%@`$]|[\-?:][^\s,\[\]{}$])(?:[^\s:,\[\]{}$]|:+[^\s:,\[\]{}$]|[ \t]+(?:[^\s:#,\[\]{}$]|:+[^\s:,\[\]{}$]))*/ string
+  /\$[^\s:,\[\]{}$]*/ string
+  /\$\{\{/ punctuation push expression
+  /[\[{]/ punctuation open
+  /[\]}]/ punctuation close
+  /[,:?\-]/ punctuation
+
+mode anchor fallthrough eol-pop
+  /[^\s,\[\]{}]+/ variable pop
+
+mode key_dq
+  /(?:[^"\\]|\\.)+/ property
+  /"[ \t]*:/ punctuation pop
+
+mode key_sq
+  /(?:[^']|'')+/ property
+  /'[ \t]*:/ punctuation pop
+
+mode str_dq kind string
+  /\$\{\{/ punctuation push expression
+  /\\./ string
+  /[^"\\$]+/ string
+  /"/ string pop
+
+mode str_sq kind string
+  /\$\{\{/ punctuation push expression
+  /[^'$]+|''/ string
+  /'/ string pop
+
+mode text kind string
+  /\$\{\{/ punctuation push expression
+  /[^$]+/ string
+
+mode text_line kind string eol-pop base text
+
+fragment sh_expansions
+  /\$\{\{/ punctuation push expression
+  /\$\{[#!]?/ punctuation push sh_parameter
+  /\$\(/ punctuation push sh_substitution
+  /\$\(\(/ punctuation push sh_arithmetic
+  /\$[A-Za-z0-9_@*#?$!\-]/ punctuation ahead 1 push sh_variable
+
+mode sh_common
+  @sh_expansions
+  /[ \t]+/ skip
+  /[ \t]+#.*$/ comment lead-space
+  /[ \t]+--?(?:[A-Za-z0-9_\-]|\.[A-Za-z0-9])*=?/ punctuation lead-space
+  /"/ string push sh_dq
+  /'/ string push str_sq
+  /\$'(?:[^'\\]|\\.)*'/ string
+  /\\./ escape
+  /[#$]/ text
+  /\\$/ punctuation
+
+fragment sh_redirections
+  /[0-9]*(?:<<<|<>|<|>>|>\|?)(?:&[0-9\-]*)?|&>>?/ punctuation
+  /<<-?/ punctuation push sh_heredoc
+
+mode sh_command eol-pop base sh_common
+  @sh_redirections
+  /#.*$/ comment
+  /:[ \t]/ punctuation
+  /(?:if|then|elif|else|fi|do|done|while|until|esac)/ controlKeyword
+  /(?:break|continue|return|exit)/ controlKeyword push sh_arguments
+  /(?:for|select|case)/ controlKeyword push sh_header
+  /(?:export|local|readonly|declare|typeset|time)/ keyword
+  /function/ keyword push sh_function
+  /[A-Za-z_][A-Za-z0-9_\-.:]*\(\)/ heading ahead 2
+  /[A-Za-z_][A-Za-z0-9_\-.:]* \(\)/ heading ahead 3
+  /[A-Za-z_][A-Za-z0-9_]*=/ variable ahead 1
+  /[A-Za-z_][A-Za-z0-9_]*\+=/ variable ahead 2
+  /\+?=/ operator push sh_value
+  /\[\[/ punctuation push sh_test
+  /\[/ punctuation push sh_arguments
+  /\(\(/ punctuation push sh_arithmetic
+  /[!{}();|&`]/ punctuation
+  /[^\s;|&<>()$"'`\\#=][^\s;|&<>()$"'`\\=]*/ text push sh_arguments
+
+mode sh_arguments fallthrough eol-pop base sh_common
+  @sh_redirections
+  /[!=]=|=~?|\]|[{}]/ punctuation
+  /[^\s;|&<>()$"'`\\#][^\s;|&<>()$"'`\\]*/ text
+
+mode sh_header fallthrough eol-pop base sh_arguments
+  /in\b/ controlKeyword switch sh_arguments
+
+mode sh_value fallthrough eol-pop
+  /[^\s;|&<>()$"'`\\#][^\s;|&<>()$"'`\\]*/ text pop
+
+mode sh_function fallthrough eol-pop
+  /[ \t]+/ skip
+  /[A-Za-z_][A-Za-z0-9_\-.:]*/ heading pop
+
+mode sh_test base sh_common
+  /\]\]/ punctuation pop
+  /[!=]=|=~?|&&|\|\||[()|<>!]/ punctuation
+  /[^\s;|&<>()$"'`\\#][^\s;|&<>()$"'`\\]*/ text
+
+mode sh_arithmetic base sh_common
+  /\)\)/ punctuation pop
+  /\(/ punctuation push sh_arithmetic_group
+  /[+\-*\/%<>=!&|^~?:,;]/ punctuation
+  /[A-Za-z0-9_#]+/ text
+
+mode sh_arithmetic_group base sh_arithmetic
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode sh_substitution base sh_command
+  /\(/ punctuation open
+  /\)/ punctuation close
+
+mode sh_variable
+  /[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?$!\-]/ variable pop
+
+mode sh_parameter
+  @sh_expansions
+  /[A-Za-z_][A-Za-z0-9_]*|[0-9]+/ variable
+  /[\[\]@*:]/ punctuation
+  /:?[\-=+?]|##?|%%?|\/[\/#%]?|\^\^?|,,?/ punctuation switch sh_parameter_value
+  /\}/ punctuation pop
+
+mode sh_interpolated kind string
+  @sh_expansions
+  /\\./ string
+  /[^"\\$}]+/ string
+
+mode sh_parameter_value kind string base sh_interpolated
+  /"/ string push sh_dq
+  /\}/ punctuation pop
+
+mode sh_dq kind string base sh_interpolated
+  /"/ string pop
+
+mode sh_heredoc fallthrough eol-pop
+  /[ \t]*[A-Za-z_][A-Za-z0-9_\-.]*/ string lead-space next-line push sh_heredoc_body delim " \t" "$"
+  /[ \t]*(?:'[^']+'|"[^"]+"|\\[A-Za-z_][A-Za-z0-9_\-.]*)/ string lead-space next-line push sh_heredoc_raw delim " \t'\"\\" "$"
+
+mode sh_heredoc_body kind string until-delim line indent base sh_interpolated
+
+mode sh_heredoc_raw kind string until-delim line indent base text

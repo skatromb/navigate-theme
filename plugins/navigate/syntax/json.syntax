@@ -1,0 +1,53 @@
+# Navigate theme grammar for JSON and JSON5.
+# Maps JSON constructs to Navigate roles (see DESIGN.md):
+# - Keys: property (regular), with gray quotes. A string is a key when ":" follows it on the same line
+# - Strings: string, escape (green)
+# - Comments: comment (italic ochre)
+# - Numbers and constants: number, constant (regular)
+# - Pure syntax: punctuation (insignificant)
+
+language json
+name JSON
+extensions json json5 jsonl ndjson geojson webmanifest sublime-project
+files .babelrc .eslintrc .prettierrc .jshintrc .swcrc composer.lock flake.lock
+comment line //
+comment block /* */
+indent-after "{["
+indent-unit "  "
+
+keywords constant
+  true false null NaN Infinity
+
+mode main
+  /\/\/.*$/ comment
+  /\/\*/ comment push block_comment
+  /"/ punctuation ahead /(?:\\.|[^"\\])*"(?:[ \t]|\/\*(?:[^*]|\*+[^*\/])*\*+\/)*:/ push key_dq
+  /'/ punctuation ahead /(?:\\.|[^'\\])*'(?:[ \t]|\/\*(?:[^*]|\*+[^*\/])*\*+\/)*:/ push key_sq
+  /"/ string push str_dq
+  /'/ string push str_sq
+  /[+-]?0[xX][0-9a-fA-F]+/ number
+  /[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/ number
+  /[+-](?:Infinity|NaN)\b/ number
+  /(?:[A-Za-z_$\x80-\xFF]|\\u[0-9a-fA-F]{4})(?:[A-Za-z0-9_$\x80-\xFF]|\\u[0-9a-fA-F]{4})*/ word else property
+  /[{}\[\]:,]/ punctuation
+
+mode block_comment kind comment
+  /\*\// comment pop
+
+mode key_dq kind property eol-pop
+  /(?:\\.|[^"\\])+/ property
+  /"/ punctuation pop
+
+mode key_sq kind property eol-pop
+  /(?:\\.|[^'\\])+/ property
+  /'/ punctuation pop
+
+mode str_dq kind string eol-pop
+  /\\\r?$/ escape next-line push str_dq
+  /\\(?:u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)/ escape
+  /"/ string pop
+
+mode str_sq kind string eol-pop
+  /\\\r?$/ escape next-line push str_sq
+  /\\(?:u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)/ escape
+  /'/ string pop
